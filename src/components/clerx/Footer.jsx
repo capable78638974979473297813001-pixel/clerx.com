@@ -16,13 +16,13 @@ export default function Footer() {
           <p className="mx-auto mt-7 max-w-xl text-lg text-muted-foreground">
             Stop answering the same five questions. Hand them to Clerx.
           </p>
-          <a
-            href="mailto:hello@clerx.ai"
+          <Link
+            to="/connect"
             className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-amber px-9 text-base font-semibold text-obsidian transition-transform hover:scale-[1.03]"
           >
             Connect Your Stack
             <ArrowUpRight className="h-5 w-5" />
-          </a>
+          </Link>
         </div>
 
         <div className="mt-32 grid gap-12 border-t border-white/5 pt-12 md:grid-cols-4">

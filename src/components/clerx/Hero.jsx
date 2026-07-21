@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 export default function Hero() {
@@ -26,13 +27,13 @@ export default function Hero() {
           </p>
 
           <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <a
-              href="#connect"
+            <Link
+              to="/connect"
               className="group inline-flex h-12 items-center gap-2 rounded-full bg-amber px-8 py-3.5 text-base font-semibold text-obsidian transition-transform hover:scale-[1.02]"
             >
               Connect your stack
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
+            </Link>
             <a
               href="#oracle"
               className="inline-flex h-12 items-center rounded-full border border-white/10 px-8 py-3.5 text-base font-medium text-silver transition-colors hover:border-amber/40 hover:text-amber"
