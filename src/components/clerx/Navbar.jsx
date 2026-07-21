@@ -29,10 +29,10 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-8 md:flex">
           {[
-            { label: 'The Hub', href: '#hub' },
-            { label: 'Access', href: '#access' },
-            { label: 'Oracle', href: '#oracle' },
-            { label: 'Integrations', href: '#stack' },
+            { label: 'The Hub', href: '/#top' },
+            { label: 'Access', href: '/#access' },
+            { label: 'Oracle', href: '/#oracle' },
+            { label: 'Integrations', href: '/#stack' },
           ].map((item) => (
             <a
               key={item.href}
