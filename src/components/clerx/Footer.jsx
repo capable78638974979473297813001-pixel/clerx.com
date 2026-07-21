@@ -2,36 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 
-const columns = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'The Hub', to: '/#top' },
-      { label: 'Permission Prism', to: '/#access' },
-      { label: 'Oracle', to: '/#oracle' },
-      { label: 'Integrations', to: '/#stack' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { label: 'About', to: '/about' },
-      { label: 'Manifesto', to: '/manifesto' },
-      { label: 'Careers', to: '/careers' },
-      { label: 'Press', to: '/press' },
-    ],
-  },
-  {
-    title: 'Resources',
-    links: [
-      { label: 'Docs', to: '/docs' },
-      { label: 'Security', to: '/security' },
-      { label: 'Status', to: '/status' },
-      { label: 'Changelog', to: '/changelog' },
-    ],
-  },
-];
-
 export default function Footer() {
   return (
     <footer id="connect" className="relative overflow-hidden px-6 pt-32 pb-12">
@@ -65,33 +35,12 @@ export default function Footer() {
               The search engine for your own company. Your data, unified. Your control, absolute.
             </p>
           </div>
-
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.25em] text-silver">{col.title}</h4>
-              <ul className="mt-4 space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.to}>
-                    <Link
-                      to={l.to}
-                      className="group inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-amber"
-                    >
-                      {l.label}
-                      <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 text-xs text-muted-foreground sm:flex-row">
           <span>© {new Date().getFullYear()} Clerx Intelligence, Inc.</span>
           <div className="flex gap-6">
-            <Link to="/privacy" className="transition-colors hover:text-amber">Privacy</Link>
             <Link to="/terms" className="transition-colors hover:text-amber">Terms</Link>
-            <Link to="/security" className="transition-colors hover:text-amber">Security</Link>
           </div>
         </div>
       </div>

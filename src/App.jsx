@@ -7,15 +7,6 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import Home from '@/pages/Home';
-import About from '@/pages/About';
-import Manifesto from '@/pages/Manifesto';
-import Careers from '@/pages/Careers';
-import Press from '@/pages/Press';
-import Docs from '@/pages/Docs';
-import Security from '@/pages/Security';
-import Status from '@/pages/Status';
-import Changelog from '@/pages/Changelog';
-import Privacy from '@/pages/Privacy';
 import Terms from '@/pages/Terms';
 // Add page imports here
 
@@ -47,15 +38,6 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Add your page Route elements here */}
       <Route path="/" element={<Home />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/manifesto" element={<Manifesto />} />
-      <Route path="/careers" element={<Careers />} />
-      <Route path="/press" element={<Press />} />
-      <Route path="/docs" element={<Docs />} />
-      <Route path="/security" element={<Security />} />
-      <Route path="/status" element={<Status />} />
-      <Route path="/changelog" element={<Changelog />} />
-      <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
