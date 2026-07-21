@@ -28,25 +28,25 @@ export default function IntegrationStack() {
           </div>
 
           <div className="reveal-blur">
-            <div className="mb-5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.3em] text-amber">
-              The Unified Stack
+            <div className="mb-5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-amber">
+              Your stack, connected
             </div>
             <h2
-              className="font-heading font-bold leading-[0.95] tracking-tight text-silver text-balance"
-              style={{ fontSize: 'clamp(2.25rem, 5vw, 4.5rem)' }}
+              className="font-heading font-bold leading-[0.98] tracking-tight text-silver text-balance"
+              style={{ fontSize: 'clamp(2rem, 4.5vw, 4rem)' }}
             >
-              Every tool your team already lives in. One brain on top.
+              The tools your team already lives in. Working together, finally.
             </h2>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Connect once. Clerx indexes Slack threads, Notion docs, Drive folders, and
-              your inbox — then keeps learning as your business moves. No migration. No
-              new tab. Just answers.
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Connect once. Clerx reads across Slack threads, Notion docs, Drive folders,
+              and your inbox as they change. No migration, no new tab to babysit — just
+              answers that know where things actually are.
             </p>
-            <ul className="mt-10 space-y-4">
+            <ul className="mt-9 space-y-4">
               {[
-                'Reads across apps in real time — no stale knowledge.',
-                'Source-threaded answers, so you always trust the source.',
-                'Permissions travel with the data, not against it.',
+                'Reads across apps as they change — nothing goes stale.',
+                'Every answer links back to its source, so you can trust it.',
+                'Permissions travel with the data, never against it.',
               ].map((point) => (
                 <li key={point} className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber shadow-[0_0_10px_rgba(255,184,0,0.7)]" />

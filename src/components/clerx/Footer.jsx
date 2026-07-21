@@ -21,19 +21,19 @@ export default function Footer() {
     <footer id="connect" className="relative overflow-hidden px-6 pt-32 pb-12">
       {/* massive reveal-on-hover statement */}
       <div className="mx-auto max-w-7xl">
-        <div className="reveal-blur text-center">
+        <div className="text-center">
           <h2
-            className="font-heading font-extrabold leading-[0.9] tracking-tight text-ghost transition-colors duration-500 hover:text-amber text-balance"
-            style={{ fontSize: 'clamp(2.5rem, 9vw, 9rem)' }}
+            className="font-heading font-extrabold leading-[0.92] tracking-tight text-silver/15 transition-colors duration-500 hover:text-amber text-balance"
+            style={{ fontSize: 'clamp(2.5rem, 8vw, 7rem)' }}
           >
-            Join the Intelligence Age.
+            Get your inbox back.
           </h2>
-          <p className="mx-auto mt-8 max-w-xl text-lg text-muted-foreground">
-            Stop answering the same five questions. Start running the company.
+          <p className="mx-auto mt-7 max-w-xl text-lg text-muted-foreground">
+            Stop answering the same five questions. Hand them to Clerx.
           </p>
           <a
             href="mailto:hello@clerx.ai"
-            className="amber-pulse mt-10 inline-flex h-14 items-center gap-2 rounded-full bg-amber px-9 text-base font-semibold text-obsidian transition-transform hover:scale-[1.03]"
+            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-amber px-9 text-base font-semibold text-obsidian transition-transform hover:scale-[1.03]"
           >
             Connect Your Stack
             <ArrowUpRight className="h-5 w-5" />

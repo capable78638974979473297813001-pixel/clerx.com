@@ -1,94 +1,108 @@
 import React from 'react';
-import { ArrowDown, Sparkles } from 'lucide-react';
-import { Image } from '@/components/ui/image';
-import DataParticles from './DataParticles';
-import IntegrationBadge, { brands } from './IntegrationBadge';
-
-const HERO_IMAGE = 'https://media.base44.com/images/public/6a5f905ba1f59e8fd4b14b34/1190cc933_generated_634557c2.png';
+import { ArrowRight } from 'lucide-react';
 
 export default function Hero() {
   return (
-    <section id="top" className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-32 pb-20">
-      <DataParticles density={34} />
+    <section id="top" className="relative overflow-hidden px-6 pt-32 pb-20 md:pt-40">
+      <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-[1.05fr_0.95fr]">
+        {/* Left — the pitch */}
+        <div>
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+            For founders who are tired of being the answer machine
+          </div>
 
-      {/* radial vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#0A0B0D_75%)]" />
+          <h1
+            className="font-heading font-extrabold leading-[0.95] tracking-tight text-silver text-balance"
+            style={{ fontSize: 'clamp(2.5rem, 6.5vw, 5.5rem)' }}
+          >
+            Stop being the search engine for your own company.
+          </h1>
 
-      {/* orbiting integration chips */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -z-0 hidden h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 md:block">
-        <div className="absolute inset-0 animate-[spin_40s_linear_infinite]">
-          {brands.map((b, i) => {
-            const angle = (i / brands.length) * Math.PI * 2;
-            const r = 230;
-            const x = Math.cos(angle) * r;
-            const y = Math.sin(angle) * r;
-            return (
-              <div
-                key={b.name}
-                className="absolute left-1/2 top-1/2"
-                style={{ transform: `translate(${x}px, ${y}px) translate(-50%, -50%)` }}
-              >
-                <IntegrationBadge name={b.name} tint={b.tint} className="animate-[spin_40s_linear_infinite_reverse]" />
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            Clerx plugs into the tools your team already uses — Slack, Notion, Drive,
+            email — and answers their questions for you. You hand out access codes. You
+            draw the lines. The questions stop landing in your inbox.
+          </p>
+
+          <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <a
+              href="#connect"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-amber px-8 py-3.5 text-base font-semibold text-obsidian transition-transform hover:scale-[1.02]"
+            >
+              Connect your stack
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a
+              href="#oracle"
+              className="inline-flex h-12 items-center rounded-full border border-white/10 px-8 py-3.5 text-base font-medium text-silver transition-colors hover:border-amber/40 hover:text-amber"
+            >
+              See it answer
+            </a>
+          </div>
+
+          <div className="mt-12 flex items-center gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <span className="font-mono text-amber">12s</span> to connect
+            </span>
+            <span className="h-4 w-px bg-white/10" />
+            <span className="flex items-center gap-2">
+              <span className="font-mono text-amber">0</span> data migrated
+            </span>
+          </div>
+        </div>
+
+        {/* Right — a faux product window */}
+        <div className="relative">
+          <div className="absolute -inset-4 rounded-[2rem] bg-amber/[0.04] blur-2xl" />
+          <div className="glass-panel-strong relative overflow-hidden rounded-2xl">
+            {/* window chrome */}
+            <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
+              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+              <span className="ml-3 font-mono text-xs text-muted-foreground">clerx — ops team</span>
+            </div>
+
+            {/* question */}
+            <div className="p-6">
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-obsidian/60 px-4 py-3">
+                <span className="font-mono text-xs text-muted-foreground">›</span>
+                <span className="text-sm text-silver">Where's the latest brand kit?</span>
               </div>
-            );
-          })}
+
+              {/* answer */}
+              <div className="mt-5">
+                <div className="mb-2 text-xs font-medium uppercase tracking-wider text-amber">Clerx</div>
+                <p className="text-sm leading-relaxed text-silver/90">
+                  Approved brand kit lives in Drive → Marketing → Brand_2026. Logos and
+                  color tokens are current as of last Tuesday — matched against the Notion
+                  brand page.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {[
+                    { n: 'Drive', c: '#FFB800' },
+                    { n: 'Notion', c: '#E2E8F0' },
+                  ].map((s) => (
+                    <span
+                      key={s.n}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-silver"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: s.c }} />
+                      {s.n}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* access code footer */}
+            <div className="flex items-center justify-between border-t border-white/5 px-6 py-3.5">
+              <span className="font-mono text-xs text-muted-foreground">access · CLERX-7F2A</span>
+              <span className="text-xs text-muted-foreground">3 tools · 1,204 docs</span>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="reveal-blur mb-8 inline-flex items-center gap-2 rounded-full border border-amber/20 bg-amber/5 px-4 py-1.5 text-xs font-medium text-amber">
-          <Sparkles className="h-3.5 w-3.5" />
-          The cognitive core for modern small business
-        </div>
-
-        <h1
-          className="font-heading font-extrabold leading-[0.92] tracking-tight text-silver text-balance"
-          style={{ fontSize: 'clamp(2.75rem, 8vw, 9rem)' }}
-        >
-          Stop being the
-          <br />
-          <span className="text-shimmer">search engine</span>
-          <br />
-          for your own company.
-        </h1>
-
-        <p className="mt-10 max-w-2xl text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">
-          Clerx connects to everything — Slack, Notion, Drive, email — and becomes the
-          single source of truth your team can ask. You stay in control. You hand out
-          access codes. The AI does the answering.
-        </p>
-
-        <div className="mt-12 flex flex-col items-center gap-5 sm:flex-row">
-          <a
-            href="#connect"
-            className="amber-pulse group inline-flex h-14 items-center gap-2 rounded-full bg-amber px-9 text-base font-semibold text-obsidian transition-transform hover:scale-[1.03]"
-          >
-            Connect Your Stack
-            <span className="transition-transform group-hover:translate-x-1">→</span>
-          </a>
-          <a
-            href="#oracle"
-            className="inline-flex h-14 items-center gap-2 rounded-full border border-white/10 px-9 text-base font-medium text-silver transition-colors hover:border-amber/40 hover:text-amber"
-          >
-            See the Oracle
-          </a>
-        </div>
-
-        {/* the neural hub orb */}
-        <div className="relative mt-20 h-64 w-64 sm:h-80 sm:w-80">
-          <div className="absolute inset-0 rounded-full bg-amber/20 blur-3xl animate-glow-pulse" />
-          <Image
-            src={HERO_IMAGE}
-            alt="Clerx neural core — liquid intelligence drawing in fragmented data"
-            fittingType="fill"
-            className="relative h-full w-full rounded-full object-cover shadow-[0_0_80px_rgba(255,184,0,0.3)]"
-          />
-        </div>
-
-        <a href="#hub" className="mt-16 flex flex-col items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors hover:text-amber">
-          Enter the core
-          <ArrowDown className="h-4 w-4 animate-bounce" />
-        </a>
       </div>
     </section>
   );
