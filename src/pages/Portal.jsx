@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, KeyRound, ShieldCheck, ShieldOff } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import Chat from '@/components/clerx/Chat';
 
 const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Drive', gmail: 'Gmail' };
 
@@ -62,7 +63,7 @@ export default function Portal() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-md flex-col px-6 py-20">
+      <main className="mx-auto flex max-w-2xl flex-col px-6 py-20">
         <div className="mb-7 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
           <span className="h-px w-8 bg-accent" />
           Employee portal
@@ -71,7 +72,7 @@ export default function Portal() {
         <p className="mt-2 text-sm text-muted-foreground">Use the name and code your admin issued you.</p>
 
         {status !== 'found' ? (
-          <form onSubmit={submit} className="mt-10 space-y-4">
+          <form onSubmit={submit} className="mx-auto mt-10 w-full max-w-md space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Full name</label>
               <input
@@ -105,50 +106,37 @@ export default function Portal() {
             </button>
           </form>
         ) : (
-          <div className="mt-10">
-            <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
-              <div className="flex items-center justify-between">
+          <div className="mt-10 w-full">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-sm font-semibold text-accent">
+                  {employee.name.charAt(0).toUpperCase()}
+                </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Welcome</div>
-                  <div className="mt-1 text-xl font-semibold text-foreground">{employee.name}</div>
-                  <div className="text-sm text-muted-foreground">{employee.role}</div>
+                  <div className="text-[15px] font-semibold text-foreground">{employee.name}</div>
+                  <div className="text-xs text-muted-foreground">{employee.role} · {employee.code}</div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Active
-                </span>
               </div>
-
-              <div className="mt-6 border-t border-border pt-5">
-                <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Your code</div>
-                <div className="mt-1 font-mono text-lg tracking-[0.2em] text-accent">{employee.code}</div>
-              </div>
-
-              <div className="mt-6 border-t border-border pt-5">
-                <div className="mb-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">What Clerx can answer from for you</div>
-                <div className="space-y-2">
-                  {Object.entries(TOOL_LABELS).map(([id, label]) => {
-                    const on = employee.tools?.includes(id);
-                    return (
-                      <div key={id} className="flex items-center justify-between py-1.5">
-                        <span className="text-sm text-foreground">{label}</span>
-                        {on ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-accent"><ShieldCheck className="h-3.5 w-3.5" /> Accessible</span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldOff className="h-3.5 w-3.5" /> Restricted</span>
-                        )}
-                      </div>
-                    );
-                  })}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(TOOL_LABELS).map(([id, label]) =>
+                    employee.tools?.includes(id) ? (
+                      <span key={id} className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] text-accent">
+                        <ShieldCheck className="h-3 w-3" /> {label}
+                      </span>
+                    ) : null
+                  )}
                 </div>
+                <button
+                  onClick={reset}
+                  className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+                >
+                  Sign out
+                </button>
               </div>
             </div>
 
-            <button
-              onClick={reset}
-              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl border border-border text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
-            >
-              Use a different keycard
-            </button>
+            <Chat employee={employee} />
           </div>
         )}
       </main>
