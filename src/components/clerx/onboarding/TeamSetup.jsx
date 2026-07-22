@@ -1,37 +1,21 @@
 import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 
-function makeCode() {
-  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return 'CLERX-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
-
-export default function TeamSetup({ connectedTools, employees, setEmployees }) {
+export default function TeamSetup({ connectedTools, employees, onAdd, onToggle, onRemove }) {
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const add = () => {
-    if (!name.trim()) return;
-    setEmployees((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        name: name.trim(),
-        role: role.trim() || 'Team',
-        code: makeCode(),
-        access: Object.fromEntries(connectedTools.map((t) => [t, true])),
-      },
-    ]);
+  const add = async () => {
+    if (!name.trim() || submitting) return;
+    setSubmitting(true);
+    await onAdd(name.trim(), role.trim() || 'Team', connectedTools);
+    setSubmitting(false);
     setName('');
     setRole('');
   };
 
-  const toggleAccess = (id, tool) =>
-    setEmployees((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, access: { ...e.access, [tool]: !e.access[tool] } } : e))
-    );
-
-  const remove = (id) => setEmployees((prev) => prev.filter((e) => e.id !== id));
+  const toggleAccess = async (emp, tool) => onToggle(emp, tool);
 
   return (
     <div>
@@ -40,7 +24,8 @@ export default function TeamSetup({ connectedTools, employees, setEmployees }) {
         Issue the keycards.
       </h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Add your people. Each gets a code and access to only the tools you toggle on.
+        Add your people. Each gets a code and access to only the tools you toggle on. Codes
+        save as you go — your team can use them in the portal right away.
       </p>
 
       <div className="mt-9 flex flex-col gap-2.5 sm:flex-row">
@@ -60,9 +45,10 @@ export default function TeamSetup({ connectedTools, employees, setEmployees }) {
         />
         <button
           onClick={add}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
+          disabled={submitting || !name.trim()}
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
         >
-          <Plus className="h-4 w-4" /> Issue
+          <Plus className="h-4 w-4" /> {submitting ? 'Issuing…' : 'Issue'}
         </button>
       </div>
 
@@ -85,22 +71,25 @@ export default function TeamSetup({ connectedTools, employees, setEmployees }) {
                 <div className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Access code</div>
                 <div className="font-mono text-lg font-semibold tracking-[0.15em] text-accent">{e.code}</div>
               </div>
-              <button onClick={() => remove(e.id)} className="text-muted-foreground/50 transition-colors hover:text-destructive">
+              <button onClick={() => onRemove(e)} className="text-muted-foreground/50 transition-colors hover:text-destructive">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 pl-2">
-              {connectedTools.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => toggleAccess(e.id, t)}
-                  className={`rounded-full border px-3 py-1 text-[11px] capitalize transition-colors ${
-                    e.access[t] ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border text-muted-foreground/60'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
+              {connectedTools.map((t) => {
+                const on = e.tools?.includes(t);
+                return (
+                  <button
+                    key={t}
+                    onClick={() => toggleAccess(e, t)}
+                    className={`rounded-full border px-3 py-1 text-[11px] capitalize transition-colors ${
+                      on ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border text-muted-foreground/60'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}

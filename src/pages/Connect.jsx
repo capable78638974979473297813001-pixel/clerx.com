@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 import ToolConnect from '@/components/clerx/onboarding/ToolConnect';
 import TeamSetup from '@/components/clerx/onboarding/TeamSetup';
 
@@ -10,6 +11,11 @@ const STEPS = [
   { id: 'team', label: 'Team' },
   { id: 'done', label: 'Live' },
 ];
+
+function makeCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return 'CLERX-' + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
 
 export default function Connect() {
   const navigate = useNavigate();
@@ -27,6 +33,35 @@ export default function Connect() {
       setConnected((prev) => ({ ...prev, [id]: true }));
       setConnectingTool(null);
     }, 1100);
+  };
+
+  const loadEmployees = async () => {
+    const list = await base44.entities.Employee.list('-created_date', 200);
+    setEmployees(list);
+  };
+
+  const addEmployee = async (name, role, tools) => {
+    await base44.entities.Employee.create({
+      name,
+      role,
+      code: makeCode(),
+      tools,
+      status: 'active',
+    });
+    await loadEmployees();
+  };
+
+  const toggleAccess = async (emp, tool) => {
+    const tools = emp.tools?.includes(tool)
+      ? emp.tools.filter((t) => t !== tool)
+      : [...(emp.tools || []), tool];
+    await base44.entities.Employee.update(emp.id, { tools });
+    await loadEmployees();
+  };
+
+  const removeEmployee = async (emp) => {
+    await base44.entities.Employee.delete(emp.id);
+    await loadEmployees();
   };
 
   return (
@@ -64,7 +99,7 @@ export default function Connect() {
                 <ArrowLeft className="h-4 w-4" /> Cancel
               </button>
               <button
-                onClick={() => setStep('team')}
+                onClick={() => { loadEmployees(); setStep('team'); }}
                 disabled={connectedTools.length === 0}
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] disabled:opacity-30 disabled:hover:scale-100"
               >
@@ -76,7 +111,13 @@ export default function Connect() {
 
         {step === 'team' && (
           <>
-            <TeamSetup connectedTools={connectedTools} employees={employees} setEmployees={setEmployees} />
+            <TeamSetup
+              connectedTools={connectedTools}
+              employees={employees}
+              onAdd={addEmployee}
+              onToggle={toggleAccess}
+              onRemove={removeEmployee}
+            />
             <div className="mt-12 flex items-center justify-between border-t border-border pt-6">
               <button onClick={() => setStep('tools')} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" /> Back
