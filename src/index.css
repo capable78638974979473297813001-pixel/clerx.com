@@ -85,3 +85,16 @@
     background-size: 22px 22px;
   }
 }
+
+@layer components {
+  .prose-chat p { margin: 0; }
+  .prose-chat p + p { margin-top: 0.6em; }
+  .prose-chat strong { font-weight: 600; }
+  .prose-chat ul { margin: 0.4em 0; padding-left: 1.1em; list-style: disc; }
+  .prose-chat ol { margin: 0.4em 0; padding-left: 1.3em; list-style: decimal; }
+  .prose-chat li { margin: 0.15em 0; }
+  .prose-chat li::marker { color: #B97312; }
+  .prose-chat a { color: #B97312; text-decoration: underline; text-underline-offset: 2px; }
+  .prose-chat code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; background: rgba(27,24,19,0.06); padding: 0.1em 0.35em; border-radius: 4px; }
+  .prose-chat blockquote { border-left: 2px solid #B97312; padding-left: 0.8em; margin: 0.4em 0; color: rgba(27,24,19,0.7); }
+}
