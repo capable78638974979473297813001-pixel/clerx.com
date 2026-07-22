@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl">
         <div className="text-center">
           <h2
-            className="font-heading font-extrabold leading-[0.92] tracking-tight text-silver/15 transition-colors duration-500 hover:text-amber text-balance"
+            className="font-heading font-extrabold leading-[0.92] tracking-tight text-muted-foreground/25 transition-colors duration-500 hover:text-accent text-balance"
             style={{ fontSize: 'clamp(2.5rem, 8vw, 7rem)' }}
           >
             Get your inbox back.
@@ -18,18 +18,18 @@ export default function Footer() {
           </p>
           <Link
             to="/connect"
-            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-amber px-9 text-base font-semibold text-obsidian transition-transform hover:scale-[1.03]"
+            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-9 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
           >
             Connect Your Stack
             <ArrowUpRight className="h-5 w-5" />
           </Link>
         </div>
 
-        <div className="mt-32 grid gap-12 border-t border-white/5 pt-12 md:grid-cols-4">
+        <div className="mt-32 grid gap-12 border-t border-border pt-12 md:grid-cols-4">
           <div>
             <Link to="/" className="flex items-center gap-2.5">
-              <span className="h-3 w-3 rounded-full bg-amber shadow-[0_0_18px_rgba(255,184,0,0.8)]" />
-              <span className="font-heading text-lg font-semibold tracking-[0.2em] text-silver">CLERX</span>
+              <span className="h-2.5 w-2.5 rounded-full bg-accent" />
+              <span className="font-heading text-lg font-semibold tracking-[0.2em] text-foreground">CLERX</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
               The search engine for your own company. Your data, unified. Your control, absolute.
@@ -37,10 +37,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 text-xs text-muted-foreground sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted-foreground sm:flex-row">
           <span>© {new Date().getFullYear()} Clerx Intelligence, Inc.</span>
           <div className="flex gap-6">
-            <Link to="/terms" className="transition-colors hover:text-amber">Terms</Link>
+            <Link to="/terms" className="transition-colors hover:text-accent">Terms</Link>
           </div>
         </div>
       </div>

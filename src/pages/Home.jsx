@@ -8,7 +8,7 @@ import Footer from '@/components/clerx/Footer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-obsidian text-silver">
+    <div className="relative min-h-screen bg-background text-foreground">
       <Navbar />
       <main>
         <Hero />

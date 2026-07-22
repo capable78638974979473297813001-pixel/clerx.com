@@ -9,6 +9,7 @@ import ScrollToTop from './components/ScrollToTop';
 import Home from '@/pages/Home';
 import Connect from '@/pages/Connect';
 import Dashboard from '@/pages/Dashboard';
+import Portal from '@/pages/Portal';
 import Terms from '@/pages/Terms';
 // Add page imports here
 
@@ -42,6 +43,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<Home />} />
       <Route path="/connect" element={<Connect />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/portal" element={<Portal />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
