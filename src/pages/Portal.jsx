@@ -5,7 +5,7 @@ import { base44 } from '@/api/base44Client';
 import Wordmark from '@/components/clerx/Wordmark';
 import Chat from '@/components/clerx/Chat';
 
-const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Drive', gmail: 'Gmail' };
+const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Drive' };
 
 export default function Portal() {
   const [name, setName] = useState('');

@@ -21,7 +21,7 @@ function makeCode() {
 export default function Connect() {
   const navigate = useNavigate();
   const [step, setStep] = useState('tools');
-  const [connected, setConnected] = useState({ slack: false, notion: false, drive: false, gmail: false });
+  const [connected, setConnected] = useState({ slack: false, notion: false, drive: false });
   const [connectingTool, setConnectingTool] = useState(null);
   const [employees, setEmployees] = useState([]);
 

@@ -10,7 +10,6 @@ const TOOLS = [
   { id: 'slack', name: 'Slack' },
   { id: 'notion', name: 'Notion' },
   { id: 'drive', name: 'Drive' },
-  { id: 'gmail', name: 'Gmail' },
 ];
 
 export default function Dashboard() {

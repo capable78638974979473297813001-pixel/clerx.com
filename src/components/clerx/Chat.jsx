@@ -3,7 +3,7 @@ import { ArrowUp, CornerDownLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { base44 } from '@/api/base44Client';
 
-const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive', gmail: 'Gmail' };
+const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive' };
 
 const SUGGESTIONS = [
   'What did the client approve this week?',
