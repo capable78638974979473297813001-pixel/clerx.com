@@ -31,6 +31,23 @@ export default function Connect() {
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   const connectTool = async (id) => {
+    if (id === 'notion') {
+      setConnectingTool('notion');
+      try {
+        const res = await base44.functions.invoke('notionSearch', { query: '' });
+        if (res?.data?.connected) {
+          setConnected((prev) => ({ ...prev, notion: true }));
+          toast({ title: 'Notion linked', description: 'Your workspace is connected for the team.' });
+        } else {
+          toast({ title: 'Notion not linked', description: 'The owner still needs to authorize Notion in app settings.', variant: 'destructive' });
+        }
+      } catch {
+        toast({ title: 'Notion not linked', description: 'The owner still needs to authorize Notion in app settings.', variant: 'destructive' });
+      } finally {
+        setConnectingTool(null);
+      }
+      return;
+    }
     if (id === 'slack') {
       const authed = await base44.auth.isAuthenticated();
       if (!authed) { base44.auth.redirectToLogin(); return; }

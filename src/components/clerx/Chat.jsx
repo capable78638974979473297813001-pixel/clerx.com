@@ -80,6 +80,9 @@ export default function Chat({ employee }) {
   const [slackChecking, setSlackChecking] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(false);
 
+  const hasNotion = toolIds.includes('notion');
+  const [notionConnected, setNotionConnected] = useState(false);
+
   const checkSlack = async () => {
     if (!hasSlack) return;
     setSlackChecking(true);
@@ -104,7 +107,17 @@ export default function Chat({ employee }) {
     }, 600);
   };
 
-  useEffect(() => { checkSlack(); }, []);
+  const checkNotion = async () => {
+    if (!hasNotion) return;
+    try {
+      const res = await base44.functions.invoke('notionSearch', { query: '' });
+      if (res?.data?.connected) setNotionConnected(true);
+    } catch {
+      setNotionConnected(false);
+    }
+  };
+
+  useEffect(() => { checkSlack(); checkNotion(); }, []);
 
   const greeting = {
     role: 'assistant',
@@ -148,9 +161,21 @@ export default function Chat({ employee }) {
           }
         } catch {}
       }
+      let notionBlock = '';
+      if (notionConnected) {
+        try {
+          const nres = await base44.functions.invoke('notionSearch', { query: content });
+          const results = nres?.data?.results || [];
+          if (results.length) {
+            notionBlock = '\n\nRelevant Notion pages found:\n' + results.slice(0, 12).map((p, i) =>
+              `${i + 1}. ${p.title}${p.url ? ' (' + p.url + ')' : ''}`
+            ).join('\n');
+          }
+        } catch {}
+      }
       const convo = history.map((m) => `${m.role === 'user' ? 'Employee' : 'Clerx'}: ${m.content}`).join('\n');
       const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `${preamble}\n\nConversation so far:\n${convo}\n${slackBlock}\n\nClerx:`,
+        prompt: `${preamble}\n\nConversation so far:\n${convo}\n${slackBlock}${notionBlock}\n\nClerx:`,
       });
       const reply = typeof res === 'string' ? res : res?.response || JSON.stringify(res);
       setMessages([...history, { role: 'assistant', content: reply, time: stamp() }]);
