@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ArrowUp, CornerDownLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { base44 } from '@/api/base44Client';
+import SlackBar from '@/components/clerx/SlackBar';
 
 const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive' };
 
@@ -66,13 +67,44 @@ export default function Chat({ employee }) {
   const tools = toolIds.map((t) => TOOL_LABELS[t] || t).join(' · ') || 'no sources connected yet';
   const firstName = employee.name.split(' ')[0];
 
-  const preamble = `You are Clerx, the internal AI assistant for ${employee.name}'s company. ${employee.name} is on the "${employee.role}" team and has access to these company sources: ${toolIds.join(', ')}. You can see across the company's Slack, Notion, Google Drive, and Gmail in real time. Answer questions helpfully, concisely, and confidently as if you have full knowledge of the company's documents, conversations, files, and history. When useful, mention which source an answer comes from. Keep replies short and natural, like a quick Slack reply. Use light markdown (bold, lists) when it helps.`;
+  const preamble = `You are Clerx, the internal AI assistant for ${employee.name}'s company. ${employee.name} is on the "${employee.role}" team and has access to these company sources: ${toolIds.join(', ')}. You can see across the company's Slack, Notion, and Google Drive in real time. Answer questions helpfully, concisely, and confidently as if you have full knowledge of the company's documents, conversations, files, and history. When useful, mention which source an answer comes from. Keep replies short and natural, like a quick Slack reply. Use light markdown (bold, lists) when it helps.`;
 
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
   const taRef = useRef(null);
+
+  const hasSlack = toolIds.includes('slack');
+  const [slackConnected, setSlackConnected] = useState(false);
+  const [slackChecking, setSlackChecking] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
+
+  const checkSlack = async () => {
+    if (!hasSlack) return;
+    setSlackChecking(true);
+    try {
+      const res = await base44.functions.invoke('slackSearch', { query: '' });
+      if (res?.data?.connected) { setSlackConnected(true); setNeedsLogin(false); }
+    } catch (e) {
+      if (e?.response?.status === 401) setNeedsLogin(true);
+      setSlackConnected(false);
+    } finally {
+      setSlackChecking(false);
+    }
+  };
+
+  const connectSlack = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { setNeedsLogin(true); base44.auth.redirectToLogin(); return; }
+    const url = await base44.connectors.connectAppUser('6a6250468e7028d4e3a881a1');
+    const popup = window.open(url, '_blank');
+    const timer = setInterval(() => {
+      if (!popup || popup.closed) { clearInterval(timer); checkSlack(); }
+    }, 600);
+  };
+
+  useEffect(() => { checkSlack(); }, []);
 
   const greeting = {
     role: 'assistant',
@@ -104,9 +136,21 @@ export default function Chat({ employee }) {
     if (taRef.current) taRef.current.style.height = 'auto';
     setLoading(true);
     try {
+      let slackBlock = '';
+      if (slackConnected) {
+        try {
+          const sres = await base44.functions.invoke('slackSearch', { query: content });
+          const results = sres?.data?.results || [];
+          if (results.length) {
+            slackBlock = '\n\nRelevant Slack messages found:\n' + results.slice(0, 12).map((m, i) =>
+              `${i + 1}. [${m.channelName || m.channel}] ${m.text}${m.permalink ? ' (' + m.permalink + ')' : ''}`
+            ).join('\n');
+          }
+        } catch {}
+      }
       const convo = history.map((m) => `${m.role === 'user' ? 'Employee' : 'Clerx'}: ${m.content}`).join('\n');
       const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `${preamble}\n\nConversation so far:\n${convo}\n\nClerx:`,
+        prompt: `${preamble}\n\nConversation so far:\n${convo}\n${slackBlock}\n\nClerx:`,
       });
       const reply = typeof res === 'string' ? res : res?.response || JSON.stringify(res);
       setMessages([...history, { role: 'assistant', content: reply, time: stamp() }]);
@@ -157,6 +201,11 @@ export default function Chat({ employee }) {
                 </button>
               ))}
             </div>
+            {hasSlack && (
+              <div className="mt-6 flex justify-center">
+                <SlackBar connected={slackConnected} checking={slackChecking} needsLogin={needsLogin} onConnect={connectSlack} onLogin={() => base44.auth.redirectToLogin()} />
+              </div>
+            )}
           </div>
         </div>
       </div>
