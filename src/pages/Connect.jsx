@@ -28,7 +28,29 @@ export default function Connect() {
   const connectedTools = Object.entries(connected).filter(([, v]) => v).map(([k]) => k);
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
-  const connectTool = (id) => {
+  const connectTool = async (id) => {
+    if (id === 'slack') {
+      const authed = await base44.auth.isAuthenticated();
+      if (!authed) { base44.auth.redirectToLogin(); return; }
+      setConnectingTool('slack');
+      try {
+        const url = await base44.connectors.connectAppUser('6a6250468e7028d4e3a881a1');
+        const popup = window.open(url, '_blank');
+        const timer = setInterval(async () => {
+          if (!popup || popup.closed) {
+            clearInterval(timer);
+            try {
+              const res = await base44.functions.invoke('slackSearch', { query: '' });
+              if (res?.data?.connected) setConnected((prev) => ({ ...prev, slack: true }));
+            } catch {}
+            setConnectingTool(null);
+          }
+        }, 600);
+      } catch {
+        setConnectingTool(null);
+      }
+      return;
+    }
     setConnectingTool(id);
     setTimeout(() => {
       setConnected((prev) => ({ ...prev, [id]: true }));
