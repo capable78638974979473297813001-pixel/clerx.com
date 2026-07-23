@@ -3,6 +3,7 @@ import { ArrowUp, CornerDownLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { base44 } from '@/api/base44Client';
 import SlackBar from '@/components/clerx/SlackBar';
+import NotionBar from '@/components/clerx/NotionBar';
 
 const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive' };
 
@@ -82,6 +83,8 @@ export default function Chat({ employee }) {
 
   const hasNotion = toolIds.includes('notion');
   const [notionConnected, setNotionConnected] = useState(false);
+  const [notionChecking, setNotionChecking] = useState(false);
+  const [notionNeedsLogin, setNotionNeedsLogin] = useState(false);
 
   const checkSlack = async () => {
     if (!hasSlack) return;
@@ -109,12 +112,26 @@ export default function Chat({ employee }) {
 
   const checkNotion = async () => {
     if (!hasNotion) return;
+    setNotionChecking(true);
     try {
       const res = await base44.functions.invoke('notionSearch', { query: '' });
-      if (res?.data?.connected) setNotionConnected(true);
-    } catch {
+      if (res?.data?.connected) { setNotionConnected(true); setNotionNeedsLogin(false); }
+    } catch (e) {
+      if (e?.response?.status === 401) setNotionNeedsLogin(true);
       setNotionConnected(false);
+    } finally {
+      setNotionChecking(false);
     }
+  };
+
+  const connectNotion = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { setNotionNeedsLogin(true); base44.auth.redirectToLogin(); return; }
+    const url = await base44.connectors.connectAppUser('6a6290f80536e252e3266116');
+    const popup = window.open(url, '_blank');
+    const timer = setInterval(() => {
+      if (!popup || popup.closed) { clearInterval(timer); checkNotion(); }
+    }, 600);
   };
 
   useEffect(() => { checkSlack(); checkNotion(); }, []);
@@ -226,11 +243,14 @@ export default function Chat({ employee }) {
                 </button>
               ))}
             </div>
-            {hasSlack && (
-              <div className="mt-6 flex justify-center">
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {hasSlack && (
                 <SlackBar connected={slackConnected} checking={slackChecking} needsLogin={needsLogin} onConnect={connectSlack} onLogin={() => base44.auth.redirectToLogin()} />
-              </div>
-            )}
+              )}
+              {hasNotion && (
+                <NotionBar connected={notionConnected} checking={notionChecking} needsLogin={notionNeedsLogin} onConnect={connectNotion} onLogin={() => base44.auth.redirectToLogin()} />
+              )}
+            </div>
           </div>
         </div>
       </div>

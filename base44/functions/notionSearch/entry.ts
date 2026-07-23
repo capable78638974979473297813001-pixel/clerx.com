@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
-const INTEGRATION_TYPE = 'notion';
+const CONNECTOR_ID = '6a6290f80536e252e3266116';
 const NOTION_VERSION = '2022-06-28';
 
 Deno.serve(async (req) => {
@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const query = (body?.query || '').trim();
 
-    const { accessToken } = await base44.asServiceRole.connectors.getConnection(INTEGRATION_TYPE);
+    const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
 
     // No query = connection/status check
     if (!query) {
