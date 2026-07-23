@@ -162,12 +162,6 @@ export default function Portal() {
 
             {/* Chat */}
             <div>
-              <div className="mb-5">
-                <h1 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-ink">
-                  Ask away, {employee.name.split(' ')[0]}.
-                </h1>
-                <p className="mt-1 text-sm text-ink/50">Clerx reads across your company and answers in plain language.</p>
-              </div>
               <Chat employee={employee} />
             </div>
           </div>
