@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useToast } from '@/components/ui/use-toast';
 import Wordmark from '@/components/clerx/Wordmark';
 import ToolConnect from '@/components/clerx/onboarding/ToolConnect';
 import TeamSetup from '@/components/clerx/onboarding/TeamSetup';
@@ -20,6 +21,7 @@ function makeCode() {
 
 export default function Connect() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [step, setStep] = useState('tools');
   const [connected, setConnected] = useState({ slack: false, notion: false, drive: false });
   const [connectingTool, setConnectingTool] = useState(null);
@@ -35,19 +37,43 @@ export default function Connect() {
       setConnectingTool('slack');
       try {
         const url = await base44.connectors.connectAppUser('6a6250468e7028d4e3a881a1');
-        const popup = window.open(url, '_blank');
+        const popup = window.open(url, '_blank', 'width=560,height=720');
+        let done = false;
+        const verify = async () => {
+          try {
+            const res = await base44.functions.invoke('slackSearch', { query: '' });
+            if (res?.data?.connected) {
+              done = true;
+              clearInterval(timer);
+              try { popup?.close(); } catch {}
+              setConnected((prev) => ({ ...prev, slack: true }));
+              setConnectingTool(null);
+              toast({ title: 'Slack linked', description: 'Your workspace is now connected.' });
+              return true;
+            }
+          } catch {}
+          return false;
+        };
         const timer = setInterval(async () => {
-          if (!popup || popup.closed) {
+          if (done) return;
+          await verify();
+          if (!done && (!popup || popup.closed)) {
+            // Popup closed — one final check, then give up with a clear message.
             clearInterval(timer);
-            try {
-              const res = await base44.functions.invoke('slackSearch', { query: '' });
-              if (res?.data?.connected) setConnected((prev) => ({ ...prev, slack: true }));
-            } catch {}
-            setConnectingTool(null);
+            const ok = await verify();
+            if (!ok) {
+              setConnectingTool(null);
+              toast({
+                title: 'Slack not linked',
+                description: 'Authorization didn’t complete. Make sure the redirect URL is added in your Slack app settings.',
+                variant: 'destructive',
+              });
+            }
           }
-        }, 600);
-      } catch {
+        }, 1500);
+      } catch (e) {
         setConnectingTool(null);
+        toast({ title: 'Slack not linked', description: e?.message || 'Something went wrong.', variant: 'destructive' });
       }
       return;
     }
