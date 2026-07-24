@@ -76,6 +76,51 @@ export default function Connect() {
       }
       return;
     }
+    if (id === 'notion') {
+      const authed = await base44.auth.isAuthenticated();
+      if (!authed) { base44.auth.redirectToLogin(); return; }
+      setConnectingTool('notion');
+      try {
+        const url = await base44.connectors.connectAppUser('6a6290f80536e252e3266116');
+        const popup = window.open(url, '_blank', 'width=560,height=720');
+        let done = false;
+        const verify = async () => {
+          try {
+            const res = await base44.functions.invoke('notionSearch', { query: '' });
+            if (res?.data?.connected) {
+              done = true;
+              clearInterval(timer);
+              try { popup?.close(); } catch {}
+              setConnected((prev) => ({ ...prev, notion: true }));
+              setConnectingTool(null);
+              toast({ title: 'Notion linked', description: 'Your workspace is now connected.' });
+              return true;
+            }
+          } catch {}
+          return false;
+        };
+        const timer = setInterval(async () => {
+          if (done) return;
+          await verify();
+          if (!done && (!popup || popup.closed)) {
+            clearInterval(timer);
+            const ok = await verify();
+            if (!ok) {
+              setConnectingTool(null);
+              toast({
+                title: 'Notion not linked',
+                description: 'Authorization didn’t complete. Make sure the redirect URL is added in your Notion integration settings.',
+                variant: 'destructive',
+              });
+            }
+          }
+        }, 1500);
+      } catch (e) {
+        setConnectingTool(null);
+        toast({ title: 'Notion not linked', description: e?.message || 'Something went wrong.', variant: 'destructive' });
+      }
+      return;
+    }
     if (id === 'slack') {
       const authed = await base44.auth.isAuthenticated();
       if (!authed) { base44.auth.redirectToLogin(); return; }
