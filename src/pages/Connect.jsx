@@ -36,7 +36,7 @@ export default function Connect() {
       if (!authed) { base44.auth.redirectToLogin(); return; }
       setConnectingTool('notion');
       try {
-        const url = await base44.connectors.connectAppUser('6a6290f80536e252e3266116');
+        const url = await base44.connectors.connectAppUser('6a6361800a193f2bafe7733f');
         const popup = window.open(url, '_blank', 'width=560,height=720');
         let done = false;
         const verify = async () => {
@@ -81,7 +81,7 @@ export default function Connect() {
       if (!authed) { base44.auth.redirectToLogin(); return; }
       setConnectingTool('notion');
       try {
-        const url = await base44.connectors.connectAppUser('6a6290f80536e252e3266116');
+        const url = await base44.connectors.connectAppUser('6a6361800a193f2bafe7733f');
         const popup = window.open(url, '_blank', 'width=560,height=720');
         let done = false;
         const verify = async () => {

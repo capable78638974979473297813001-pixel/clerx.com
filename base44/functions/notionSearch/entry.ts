@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
-const CONNECTOR_ID = '6a6290f80536e252e3266116';
+const CONNECTOR_ID = '6a6361800a193f2bafe7733f';
 
 Deno.serve(async (req) => {
   try {

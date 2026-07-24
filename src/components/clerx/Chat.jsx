@@ -127,7 +127,7 @@ export default function Chat({ employee }) {
   const connectNotion = async () => {
     const authed = await base44.auth.isAuthenticated();
     if (!authed) { setNotionNeedsLogin(true); base44.auth.redirectToLogin(); return; }
-    const url = await base44.connectors.connectAppUser('6a6290f80536e252e3266116');
+    const url = await base44.connectors.connectAppUser('6a6361800a193f2bafe7733f');
     const popup = window.open(url, '_blank');
     const timer = setInterval(() => {
       if (!popup || popup.closed) { clearInterval(timer); checkNotion(); }
