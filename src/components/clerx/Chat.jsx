@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { base44 } from '@/api/base44Client';
 import SlackBar from '@/components/clerx/SlackBar';
 import NotionBar from '@/components/clerx/NotionBar';
+import DriveBar from '@/components/clerx/DriveBar';
 
 const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive' };
 
@@ -95,6 +96,11 @@ Rules:
   const [notionChecking, setNotionChecking] = useState(false);
   const [notionNeedsLogin, setNotionNeedsLogin] = useState(false);
 
+  const hasDrive = toolIds.includes('drive');
+  const [driveConnected, setDriveConnected] = useState(false);
+  const [driveChecking, setDriveChecking] = useState(false);
+  const [driveNeedsLogin, setDriveNeedsLogin] = useState(false);
+
   const checkSlack = async () => {
     if (!hasSlack) return;
     setSlackChecking(true);
@@ -143,7 +149,31 @@ Rules:
     }, 600);
   };
 
-  useEffect(() => { checkSlack(); checkNotion(); }, []);
+  const checkDrive = async () => {
+    if (!hasDrive) return;
+    setDriveChecking(true);
+    try {
+      const res = await base44.functions.invoke('driveSearch', { query: '' });
+      if (res?.data?.connected) { setDriveConnected(true); setDriveNeedsLogin(false); }
+    } catch (e) {
+      if (e?.response?.status === 401) setDriveNeedsLogin(true);
+      setDriveConnected(false);
+    } finally {
+      setDriveChecking(false);
+    }
+  };
+
+  const connectDrive = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { setDriveNeedsLogin(true); base44.auth.redirectToLogin(); return; }
+    const url = await base44.connectors.connectAppUser('6a66a352287c4a627760b32e');
+    const popup = window.open(url, '_blank');
+    const timer = setInterval(() => {
+      if (!popup || popup.closed) { clearInterval(timer); checkDrive(); }
+    }, 600);
+  };
+
+  useEffect(() => { checkSlack(); checkNotion(); checkDrive(); }, []);
 
   const greeting = {
     role: 'assistant',
@@ -199,8 +229,20 @@ Rules:
           }
         } catch {}
       }
+      let driveBlock = '';
+      if (driveConnected) {
+        try {
+          const dres = await base44.functions.invoke('driveSearch', { query: content });
+          const results = dres?.data?.results || [];
+          if (results.length) {
+            driveBlock = '\n\nRelevant Drive files found:\n' + results.slice(0, 12).map((f, i) =>
+              `${i + 1}. [${f.type}] ${f.name}${f.snippet ? ' — ' + f.snippet : ''}${f.url ? ' (' + f.url + ')' : ''}`
+            ).join('\n');
+          }
+        } catch {}
+      }
       const convo = history.map((m) => `${m.role === 'user' ? 'Employee' : 'Clerx'}: ${m.content}`).join('\n');
-      const sources = `${slackBlock}${notionBlock}`;
+      const sources = `${slackBlock}${notionBlock}${driveBlock}`;
       const res = await base44.integrations.Core.InvokeLLM({
         model: 'gemini_3_flash',
         prompt: `${preamble}\n\nConversation so far:\n${convo}\n\nConnected source data:\n${sources || '(no connected results for this question)'}\n\nClerx:`,
@@ -260,6 +302,9 @@ Rules:
               )}
               {hasNotion && (
                 <NotionBar connected={notionConnected} checking={notionChecking} needsLogin={notionNeedsLogin} onConnect={connectNotion} onLogin={() => base44.auth.redirectToLogin()} />
+              )}
+              {hasDrive && (
+                <DriveBar connected={driveConnected} checking={driveChecking} needsLogin={driveNeedsLogin} onConnect={connectDrive} onLogin={() => base44.auth.redirectToLogin()} />
               )}
             </div>
           </div>

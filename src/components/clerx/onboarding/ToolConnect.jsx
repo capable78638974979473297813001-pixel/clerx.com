@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 const TOOLS = [
   { id: 'slack', name: 'Slack', tint: '#E01E5A', blurb: 'Channels, threads, DMs' },
   { id: 'notion', name: 'Notion', tint: '#1B1813', blurb: 'Docs, wikis, databases' },
-  { id: 'drive', name: 'Google Drive', tint: '#B97312', blurb: 'Files and folders' },
+  { id: 'drive', name: 'Google Drive', tint: '#B97312', blurb: 'Docs, Sheets, Slides & files' },
 ];
 
 export default function ToolConnect({ connected, connectingTool, onConnect }) {
