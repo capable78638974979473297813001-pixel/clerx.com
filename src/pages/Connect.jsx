@@ -23,7 +23,7 @@ export default function Connect() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [step, setStep] = useState('tools');
-  const [connected, setConnected] = useState({ slack: false, notion: false, drive: false });
+  const [connected, setConnected] = useState({ slack: false, notion: false, drive: false, gmail: false, calendar: false });
   const [connectingTool, setConnectingTool] = useState(null);
   const [employees, setEmployees] = useState([]);
 
@@ -31,197 +31,76 @@ export default function Connect() {
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   const connectTool = async (id) => {
-    if (id === 'notion') {
-      const authed = await base44.auth.isAuthenticated();
-      if (!authed) { base44.auth.redirectToLogin(); return; }
-      setConnectingTool('notion');
-      try {
-        const url = await base44.connectors.connectAppUser('6a6361800a193f2bafe7733f');
-        const popup = window.open(url, '_blank', 'width=560,height=720');
-        let done = false;
-        const verify = async () => {
-          try {
-            const res = await base44.functions.invoke('notionSearch', { query: '' });
-            if (res?.data?.connected) {
-              done = true;
-              clearInterval(timer);
-              try { popup?.close(); } catch {}
-              setConnected((prev) => ({ ...prev, notion: true }));
-              setConnectingTool(null);
-              return true;
-            }
-          } catch {}
-          return false;
-        };
-        const timer = setInterval(async () => {
-          if (done) return;
-          await verify();
-          if (!done && (!popup || popup.closed)) {
-            clearInterval(timer);
-            await verify();
-          }
-        }, 1500);
-      } catch (e) {
+    const CONNECTORS = {
+      notion:   { connectorId: '6a6361800a193f2bafe7733f', fn: 'notionSearch' },
+      slack:    { connectorId: '6a6250468e7028d4e3a881a1', fn: 'slackSearch' },
+      drive:    { connectorId: '6a66a352287c4a627760b32e', fn: 'driveSearch' },
+      gmail:    { connectorId: '6a66a4fce914088bfd095f27', fn: 'gmailSearch' },
+      calendar: { connectorId: '6a66a4f97fee2afa804aa16e', fn: 'calendarSearch' },
+    };
+    const cfg = CONNECTORS[id];
+    if (!cfg) {
+      setConnectingTool(id);
+      setTimeout(() => {
+        setConnected((prev) => ({ ...prev, [id]: true }));
         setConnectingTool(null);
-      }
+      }, 1100);
       return;
     }
-    if (id === 'slack') {
-      const authed = await base44.auth.isAuthenticated();
-      if (!authed) { base44.auth.redirectToLogin(); return; }
-      setConnectingTool('slack');
-      try {
-        const url = await base44.connectors.connectAppUser('6a6250468e7028d4e3a881a1');
-        const popup = window.open(url, '_blank', 'width=560,height=720');
-        let done = false;
-        const verify = async () => {
-          try {
-            const res = await base44.functions.invoke('slackSearch', { query: '' });
-            if (res?.data?.connected) {
-              done = true;
-              clearInterval(timer);
-              try { popup?.close(); } catch {}
-              setConnected((prev) => ({ ...prev, slack: true }));
-              setConnectingTool(null);
-              toast({ title: 'Slack linked', description: 'Your workspace is now connected.' });
-              return true;
-            }
-          } catch {}
-          return false;
-        };
-        const timer = setInterval(async () => {
-          if (done) return;
-          await verify();
-          if (!done && (!popup || popup.closed)) {
-            // Popup closed — one final check, then give up with a clear message.
-            clearInterval(timer);
-            const ok = await verify();
-            if (!ok) {
-              setConnectingTool(null);
-              toast({
-                title: 'Slack not linked',
-                description: 'Authorization didn’t complete. Make sure the redirect URL is added in your Slack app settings.',
-                variant: 'destructive',
-              });
-            }
-          }
-        }, 1500);
-      } catch (e) {
-        setConnectingTool(null);
-        toast({ title: 'Slack not linked', description: e?.message || 'Something went wrong.', variant: 'destructive' });
-      }
-      return;
-    }
-    if (id === 'drive') {
-      const authed = await base44.auth.isAuthenticated();
-      if (!authed) { base44.auth.redirectToLogin(); return; }
-      setConnectingTool('drive');
-      try {
-        const url = await base44.connectors.connectAppUser('6a66a352287c4a627760b32e');
-        const popup = window.open(url, '_blank', 'width=560,height=720');
-        let done = false;
-        const verify = async () => {
-          try {
-            const res = await base44.functions.invoke('driveSearch', { query: '' });
-            if (res?.data?.connected) {
-              done = true;
-              clearInterval(timer);
-              try { popup?.close(); } catch {}
-              setConnected((prev) => ({ ...prev, drive: true }));
-              setConnectingTool(null);
-              return true;
-            }
-          } catch {}
-          return false;
-        };
-        const timer = setInterval(async () => {
-          if (done) return;
-          await verify();
-          if (!done && (!popup || popup.closed)) {
-            clearInterval(timer);
-            await verify();
-          }
-        }, 1500);
-      } catch (e) {
-        setConnectingTool(null);
-      }
-      return;
-    }
-    if (id === 'gmail') {
-      const authed = await base44.auth.isAuthenticated();
-      if (!authed) { base44.auth.redirectToLogin(); return; }
-      setConnectingTool('gmail');
-      try {
-        const url = await base44.connectors.connectAppUser('6a66a4fce914088bfd095f27');
-        const popup = window.open(url, '_blank', 'width=560,height=720');
-        let done = false;
-        const verify = async () => {
-          try {
-            const res = await base44.functions.invoke('gmailSearch', { query: '' });
-            if (res?.data?.connected) {
-              done = true;
-              clearInterval(timer);
-              try { popup?.close(); } catch {}
-              setConnected((prev) => ({ ...prev, gmail: true }));
-              setConnectingTool(null);
-              return true;
-            }
-          } catch {}
-          return false;
-        };
-        const timer = setInterval(async () => {
-          if (done) return;
-          await verify();
-          if (!done && (!popup || popup.closed)) {
-            clearInterval(timer);
-            await verify();
-          }
-        }, 1500);
-      } catch (e) {
-        setConnectingTool(null);
-      }
-      return;
-    }
-    if (id === 'calendar') {
-      const authed = await base44.auth.isAuthenticated();
-      if (!authed) { base44.auth.redirectToLogin(); return; }
-      setConnectingTool('calendar');
-      try {
-        const url = await base44.connectors.connectAppUser('6a66a4f97fee2afa804aa16e');
-        const popup = window.open(url, '_blank', 'width=560,height=720');
-        let done = false;
-        const verify = async () => {
-          try {
-            const res = await base44.functions.invoke('calendarSearch', { query: '' });
-            if (res?.data?.connected) {
-              done = true;
-              clearInterval(timer);
-              try { popup?.close(); } catch {}
-              setConnected((prev) => ({ ...prev, calendar: true }));
-              setConnectingTool(null);
-              return true;
-            }
-          } catch {}
-          return false;
-        };
-        const timer = setInterval(async () => {
-          if (done) return;
-          await verify();
-          if (!done && (!popup || popup.closed)) {
-            clearInterval(timer);
-            await verify();
-          }
-        }, 1500);
-      } catch (e) {
-        setConnectingTool(null);
-      }
-      return;
-    }
+
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { base44.auth.redirectToLogin(); return; }
+
     setConnectingTool(id);
-    setTimeout(() => {
-      setConnected((prev) => ({ ...prev, [id]: true }));
+    try {
+      const url = await base44.connectors.connectAppUser(cfg.connectorId);
+      const popup = window.open(url, '_blank', 'width=560,height=720');
+      let done = false;
+
+      const verify = async () => {
+        try {
+          const res = await base44.functions.invoke(cfg.fn, { query: '' });
+          if (res?.data?.connected) {
+            done = true;
+            try { popup?.close(); } catch {}
+            setConnected((prev) => ({ ...prev, [id]: true }));
+            setConnectingTool(null);
+            toast({ title: `${id[0].toUpperCase() + id.slice(1)} linked`, description: "You're connected." });
+            return true;
+          }
+        } catch {}
+        return false;
+      };
+
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // Poll quickly while the popup is open; once it closes, retry a few times
+      // (the connection can take a moment to register after OAuth redirects back).
+      const poll = async () => {
+        if (done) return;
+        if (await verify()) return;
+        if (!popup || popup.closed) {
+          for (let i = 0; i < 8 && !done; i++) {
+            await wait(700);
+            if (await verify()) return;
+          }
+          if (!done) {
+            setConnectingTool(null);
+            toast({
+              title: `${id[0].toUpperCase() + id.slice(1)} not linked`,
+              description: "Authorization didn't complete. Make sure the redirect URL is added in your OAuth app settings.",
+              variant: 'destructive',
+            });
+          }
+          return;
+        }
+        setTimeout(poll, 900);
+      };
+      setTimeout(poll, 800);
+    } catch (e) {
       setConnectingTool(null);
-    }, 1100);
+      toast({ title: 'Connection failed', description: e?.message || 'Something went wrong.', variant: 'destructive' });
+    }
   };
 
   const loadEmployees = async () => {
