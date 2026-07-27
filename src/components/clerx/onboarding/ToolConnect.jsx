@@ -5,6 +5,8 @@ const TOOLS = [
   { id: 'slack', name: 'Slack', tint: '#E01E5A', blurb: 'Channels, threads, DMs' },
   { id: 'notion', name: 'Notion', tint: '#1B1813', blurb: 'Docs, wikis, databases' },
   { id: 'drive', name: 'Google Drive', tint: '#B97312', blurb: 'Docs, Sheets, Slides & files' },
+  { id: 'gmail', name: 'Gmail', tint: '#D14836', blurb: 'Inbox, threads, replies' },
+  { id: 'calendar', name: 'Google Calendar', tint: '#4285F4', blurb: 'Events, meetings, schedule' },
 ];
 
 export default function ToolConnect({ connected, connectingTool, onConnect }) {

@@ -5,8 +5,10 @@ import { base44 } from '@/api/base44Client';
 import SlackBar from '@/components/clerx/SlackBar';
 import NotionBar from '@/components/clerx/NotionBar';
 import DriveBar from '@/components/clerx/DriveBar';
+import GmailBar from '@/components/clerx/GmailBar';
+import CalendarBar from '@/components/clerx/CalendarBar';
 
-const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive' };
+const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Google Drive', gmail: 'Gmail', calendar: 'Calendar' };
 
 const SUGGESTIONS = [
   'What did the client approve this week?',
@@ -77,7 +79,7 @@ Rules:
 - Answer using ONLY the connected-source text provided below. Never use outside knowledge, training data, or assumptions.
 - If the sources below don't contain the answer, say plainly that you don't have it across the connected tools — then stop. Don't guess, don't hedge, don't offer "general" info.
 - Sound like a terse coworker dropping a quick note in Slack. No pleasantries, no "as an AI", no "I hope this helps", no disclaimers about being a language model.
-- Cite the source name in parentheses (Slack/Notion/Drive) when useful.
+- Cite the source name in parentheses (Slack/Notion/Drive/Gmail/Calendar) when useful.
 - Keep it short. Light markdown only when it genuinely helps.`;
 
   const [messages, setMessages] = useState([]);
@@ -100,6 +102,16 @@ Rules:
   const [driveConnected, setDriveConnected] = useState(false);
   const [driveChecking, setDriveChecking] = useState(false);
   const [driveNeedsLogin, setDriveNeedsLogin] = useState(false);
+
+  const hasGmail = toolIds.includes('gmail');
+  const [gmailConnected, setGmailConnected] = useState(false);
+  const [gmailChecking, setGmailChecking] = useState(false);
+  const [gmailNeedsLogin, setGmailNeedsLogin] = useState(false);
+
+  const hasCalendar = toolIds.includes('calendar');
+  const [calendarConnected, setCalendarConnected] = useState(false);
+  const [calendarChecking, setCalendarChecking] = useState(false);
+  const [calendarNeedsLogin, setCalendarNeedsLogin] = useState(false);
 
   const checkSlack = async () => {
     if (!hasSlack) return;
@@ -173,7 +185,55 @@ Rules:
     }, 600);
   };
 
-  useEffect(() => { checkSlack(); checkNotion(); checkDrive(); }, []);
+  const checkGmail = async () => {
+    if (!hasGmail) return;
+    setGmailChecking(true);
+    try {
+      const res = await base44.functions.invoke('gmailSearch', { query: '' });
+      if (res?.data?.connected) { setGmailConnected(true); setGmailNeedsLogin(false); }
+    } catch (e) {
+      if (e?.response?.status === 401) setGmailNeedsLogin(true);
+      setGmailConnected(false);
+    } finally {
+      setGmailChecking(false);
+    }
+  };
+
+  const connectGmail = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { setGmailNeedsLogin(true); base44.auth.redirectToLogin(); return; }
+    const url = await base44.connectors.connectAppUser('6a66a4fce914088bfd095f27');
+    const popup = window.open(url, '_blank');
+    const timer = setInterval(() => {
+      if (!popup || popup.closed) { clearInterval(timer); checkGmail(); }
+    }, 600);
+  };
+
+  const checkCalendar = async () => {
+    if (!hasCalendar) return;
+    setCalendarChecking(true);
+    try {
+      const res = await base44.functions.invoke('calendarSearch', { query: '' });
+      if (res?.data?.connected) { setCalendarConnected(true); setCalendarNeedsLogin(false); }
+    } catch (e) {
+      if (e?.response?.status === 401) setCalendarNeedsLogin(true);
+      setCalendarConnected(false);
+    } finally {
+      setCalendarChecking(false);
+    }
+  };
+
+  const connectCalendar = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (!authed) { setCalendarNeedsLogin(true); base44.auth.redirectToLogin(); return; }
+    const url = await base44.connectors.connectAppUser('6a66a4f97fee2afa804aa16e');
+    const popup = window.open(url, '_blank');
+    const timer = setInterval(() => {
+      if (!popup || popup.closed) { clearInterval(timer); checkCalendar(); }
+    }, 600);
+  };
+
+  useEffect(() => { checkSlack(); checkNotion(); checkDrive(); checkGmail(); checkCalendar(); }, []);
 
   const greeting = {
     role: 'assistant',
@@ -241,8 +301,32 @@ Rules:
           }
         } catch {}
       }
+      let gmailBlock = '';
+      if (gmailConnected) {
+        try {
+          const gres = await base44.functions.invoke('gmailSearch', { query: content });
+          const results = gres?.data?.results || [];
+          if (results.length) {
+            gmailBlock = '\n\nRelevant Gmail threads found:\n' + results.slice(0, 10).map((m, i) =>
+              `${i + 1}. "${m.subject}"${m.from ? ' — ' + m.from : ''}${m.snippet ? ' — ' + m.snippet : ''}`
+            ).join('\n');
+          }
+        } catch {}
+      }
+      let calendarBlock = '';
+      if (calendarConnected) {
+        try {
+          const cres = await base44.functions.invoke('calendarSearch', { query: content });
+          const results = cres?.data?.results || [];
+          if (results.length) {
+            calendarBlock = '\n\nRelevant Calendar events found:\n' + results.slice(0, 12).map((e, i) =>
+              `${i + 1}. ${e.summary}${e.start ? ' — ' + e.start : ''}${e.location ? ' @ ' + e.location : ''}${e.attendees?.length ? ' (' + e.attendees.join(', ') + ')' : ''}`
+            ).join('\n');
+          }
+        } catch {}
+      }
       const convo = history.map((m) => `${m.role === 'user' ? 'Employee' : 'Clerx'}: ${m.content}`).join('\n');
-      const sources = `${slackBlock}${notionBlock}${driveBlock}`;
+      const sources = `${slackBlock}${notionBlock}${driveBlock}${gmailBlock}${calendarBlock}`;
       const res = await base44.integrations.Core.InvokeLLM({
         model: 'gemini_3_flash',
         prompt: `${preamble}\n\nConversation so far:\n${convo}\n\nConnected source data:\n${sources || '(no connected results for this question)'}\n\nClerx:`,
@@ -305,6 +389,12 @@ Rules:
               )}
               {hasDrive && (
                 <DriveBar connected={driveConnected} checking={driveChecking} needsLogin={driveNeedsLogin} onConnect={connectDrive} onLogin={() => base44.auth.redirectToLogin()} />
+              )}
+              {hasGmail && (
+                <GmailBar connected={gmailConnected} checking={gmailChecking} needsLogin={gmailNeedsLogin} onConnect={connectGmail} onLogin={() => base44.auth.redirectToLogin()} />
+              )}
+              {hasCalendar && (
+                <CalendarBar connected={calendarConnected} checking={calendarChecking} needsLogin={calendarNeedsLogin} onConnect={connectCalendar} onLogin={() => base44.auth.redirectToLogin()} />
               )}
             </div>
           </div>

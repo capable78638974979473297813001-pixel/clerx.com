@@ -147,6 +147,76 @@ export default function Connect() {
       }
       return;
     }
+    if (id === 'gmail') {
+      const authed = await base44.auth.isAuthenticated();
+      if (!authed) { base44.auth.redirectToLogin(); return; }
+      setConnectingTool('gmail');
+      try {
+        const url = await base44.connectors.connectAppUser('6a66a4fce914088bfd095f27');
+        const popup = window.open(url, '_blank', 'width=560,height=720');
+        let done = false;
+        const verify = async () => {
+          try {
+            const res = await base44.functions.invoke('gmailSearch', { query: '' });
+            if (res?.data?.connected) {
+              done = true;
+              clearInterval(timer);
+              try { popup?.close(); } catch {}
+              setConnected((prev) => ({ ...prev, gmail: true }));
+              setConnectingTool(null);
+              return true;
+            }
+          } catch {}
+          return false;
+        };
+        const timer = setInterval(async () => {
+          if (done) return;
+          await verify();
+          if (!done && (!popup || popup.closed)) {
+            clearInterval(timer);
+            await verify();
+          }
+        }, 1500);
+      } catch (e) {
+        setConnectingTool(null);
+      }
+      return;
+    }
+    if (id === 'calendar') {
+      const authed = await base44.auth.isAuthenticated();
+      if (!authed) { base44.auth.redirectToLogin(); return; }
+      setConnectingTool('calendar');
+      try {
+        const url = await base44.connectors.connectAppUser('6a66a4f97fee2afa804aa16e');
+        const popup = window.open(url, '_blank', 'width=560,height=720');
+        let done = false;
+        const verify = async () => {
+          try {
+            const res = await base44.functions.invoke('calendarSearch', { query: '' });
+            if (res?.data?.connected) {
+              done = true;
+              clearInterval(timer);
+              try { popup?.close(); } catch {}
+              setConnected((prev) => ({ ...prev, calendar: true }));
+              setConnectingTool(null);
+              return true;
+            }
+          } catch {}
+          return false;
+        };
+        const timer = setInterval(async () => {
+          if (done) return;
+          await verify();
+          if (!done && (!popup || popup.closed)) {
+            clearInterval(timer);
+            await verify();
+          }
+        }, 1500);
+      } catch (e) {
+        setConnectingTool(null);
+      }
+      return;
+    }
     setConnectingTool(id);
     setTimeout(() => {
       setConnected((prev) => ({ ...prev, [id]: true }));
