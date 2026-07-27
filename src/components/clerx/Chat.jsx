@@ -258,7 +258,7 @@ Rules:
   };
 
   const send = async (text) => {
-    const content = (text ?? input).trim();
+    const content = String(text ?? input ?? '').trim();
     if (!content || loading) return;
     const userMsg = { role: 'user', content, time: stamp() };
     const history = [...messages, userMsg];
