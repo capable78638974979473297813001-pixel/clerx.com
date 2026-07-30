@@ -273,7 +273,7 @@ Rules:
           const sres = await base44.functions.invoke('slackSearch', { query: content });
           const results = sres?.data?.results || [];
           if (results.length) {
-            slackBlock = '\n\nRelevant Slack messages found:\n' + results.slice(0, 12).map((m, i) =>
+            slackBlock = '\n\nRelevant Slack messages found:\n' + results.slice(0, 30).map((m, i) =>
               `${i + 1}. [${m.channelName || m.channel}] ${m.text}${m.permalink ? ' (' + m.permalink + ')' : ''}`
             ).join('\n');
           }
@@ -285,8 +285,8 @@ Rules:
           const nres = await base44.functions.invoke('notionSearch', { query: content });
           const results = nres?.data?.results || [];
           if (results.length) {
-            notionBlock = '\n\nRelevant Notion pages found:\n' + results.slice(0, 12).map((p, i) =>
-              `${i + 1}. ${p.title}${p.url ? ' (' + p.url + ')' : ''}`
+            notionBlock = '\n\nRelevant Notion pages found:\n' + results.slice(0, 30).map((p, i) =>
+              `${i + 1}. ${p.title}${p.snippet ? ' — ' + p.snippet : ''}${p.url ? ' (' + p.url + ')' : ''}`
             ).join('\n');
           }
         } catch {}
@@ -297,7 +297,7 @@ Rules:
           const dres = await base44.functions.invoke('driveSearch', { query: content });
           const results = dres?.data?.results || [];
           if (results.length) {
-            driveBlock = '\n\nRelevant Drive files found:\n' + results.slice(0, 12).map((f, i) =>
+            driveBlock = '\n\nRelevant Drive files found:\n' + results.slice(0, 20).map((f, i) =>
               `${i + 1}. [${f.type}] ${f.name}${f.snippet ? ' — ' + f.snippet : ''}${f.url ? ' (' + f.url + ')' : ''}`
             ).join('\n');
           }
@@ -309,7 +309,7 @@ Rules:
           const gres = await base44.functions.invoke('gmailSearch', { query: content });
           const results = gres?.data?.results || [];
           if (results.length) {
-            gmailBlock = '\n\nRelevant Gmail threads found:\n' + results.slice(0, 10).map((m, i) =>
+            gmailBlock = '\n\nRelevant Gmail threads found:\n' + results.slice(0, 15).map((m, i) =>
               `${i + 1}. "${m.subject}"${m.from ? ' — ' + m.from : ''}${m.snippet ? ' — ' + m.snippet : ''}`
             ).join('\n');
           }
@@ -321,8 +321,8 @@ Rules:
           const cres = await base44.functions.invoke('calendarSearch', { query: content });
           const results = cres?.data?.results || [];
           if (results.length) {
-            calendarBlock = '\n\nRelevant Calendar events found:\n' + results.slice(0, 12).map((e, i) =>
-              `${i + 1}. ${e.summary}${e.start ? ' — ' + e.start : ''}${e.location ? ' @ ' + e.location : ''}${e.attendees?.length ? ' (' + e.attendees.join(', ') + ')' : ''}`
+            calendarBlock = '\n\nRelevant Calendar events found:\n' + results.slice(0, 25).map((e, i) =>
+              `${i + 1}. ${e.summary}${e.start ? ' — ' + e.start : ''}${e.location ? ' @ ' + e.location : ''}${e.description ? ' — ' + e.description : ''}${e.attendees?.length ? ' (' + e.attendees.join(', ') + ')' : ''}`
             ).join('\n');
           }
         } catch {}

@@ -12,19 +12,19 @@ Deno.serve(async (req) => {
     const query = (body?.query || '').trim();
 
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
+    const authHeader = { Authorization: `Bearer ${accessToken}` };
 
     // No query = connection/status check
     if (!query) {
-      const r = await fetch('https://slack.com/api/auth.test', {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
+      const r = await fetch('https://slack.com/api/auth.test', { headers: authHeader });
       const d = await r.json();
       if (!d.ok) return Response.json({ error: d.error || 'slack_error' }, { status: 400 });
       return Response.json({ connected: true, team: d.team, user: d.user });
     }
 
-    const url = `https://slack.com/api/search.messages?query=${encodeURIComponent(query)}&count=20`;
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    // Broader message pull across the whole workspace.
+    const url = `https://slack.com/api/search.messages?query=${encodeURIComponent(query)}&count=50`;
+    const r = await fetch(url, { headers: authHeader });
     const d = await r.json();
     if (!d.ok) return Response.json({ error: d.error || 'slack_error' }, { status: 400 });
 

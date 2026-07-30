@@ -20,9 +20,12 @@ Deno.serve(async (req) => {
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
     const authHeader = { Authorization: `Bearer ${accessToken}` };
 
-    // No query = connection/status check (list upcoming events so chat can surface them too)
-    const timeMin = new Date().toISOString();
-    let url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=15&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}`;
+    // Search across recent past AND upcoming events so the AI can answer
+    // "what happened" as well as "what's next".
+    const now = new Date();
+    const timeMin = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000).toISOString(); // ~4 months back
+    const timeMax = new Date(now.getTime() + 120 * 24 * 60 * 60 * 1000).toISOString(); // ~4 months ahead
+    let url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=100&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
     if (query) url += `&q=${encodeURIComponent(query)}`;
 
     const r = await fetch(url, { headers: authHeader });
@@ -37,6 +40,7 @@ Deno.serve(async (req) => {
         start: fmtTime(e.start),
         end: fmtTime(e.end),
         location: e.location || '',
+        description: (e.description || '').replace(/\s+/g, ' ').trim().slice(0, 1200),
         attendees: (e.attendees || []).filter((a) => !a.self).map((a) => a.email),
         url: e.htmlLink,
       }));
