@@ -22,22 +22,31 @@ Deno.serve(async (req) => {
       return Response.json({ connected: true, team: d.team, user: d.user });
     }
 
-    // Broader message pull across the whole workspace.
-    const url = `https://slack.com/api/search.messages?query=${encodeURIComponent(query)}&count=50`;
-    const r = await fetch(url, { headers: authHeader });
-    const d = await r.json();
-    if (!d.ok) return Response.json({ error: d.error || 'slack_error' }, { status: 400 });
+    // Read everything: list channels, pull recent history from each.
+    const cr = await fetch('https://slack.com/api/conversations.list?types=public_channel&limit=50', { headers: authHeader });
+    const cd = await cr.json();
+    if (!cd.ok) return Response.json({ error: cd.error || 'slack_error' }, { status: 400 });
 
-    const matches = (d.messages?.matches || []).map((m) => ({
-      text: m.text,
-      channel: m.channel?.name || m.channel_id || m.channel,
-      channelName: m.channel?.name,
-      userName: m.username,
-      permalink: m.permalink,
-      ts: m.ts,
-    }));
+    const channels = (cd.channels || []).filter((c) => !c.is_archived).slice(0, 25);
+    const results = [];
+    for (const ch of channels) {
+      try {
+        const hr = await fetch(`https://slack.com/api/conversations.history?channel=${ch.id}&limit=40`, { headers: authHeader });
+        const hd = await hr.json();
+        if (!hd.ok) continue;
+        for (const m of (hd.messages || [])) {
+          results.push({
+            text: m.text,
+            channel: ch.name,
+            channelName: ch.name,
+            userName: m.username || m.user,
+            ts: m.ts,
+          });
+        }
+      } catch {}
+    }
 
-    return Response.json({ connected: true, query, results: matches });
+    return Response.json({ connected: true, query, results });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

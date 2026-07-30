@@ -20,13 +20,19 @@ Deno.serve(async (req) => {
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
     const authHeader = { Authorization: `Bearer ${accessToken}` };
 
-    // Search across recent past AND upcoming events so the AI can answer
-    // "what happened" as well as "what's next".
+    // No query = connection/status check
+    if (!query) {
+      const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary', { headers: authHeader });
+      if (!r.ok) return Response.json({ error: 'calendar_error' }, { status: 400 });
+      const d = await r.json();
+      return Response.json({ connected: true, user: d.summary });
+    }
+
+    // Read everything: all events across recent past and upcoming months.
     const now = new Date();
     const timeMin = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000).toISOString(); // ~4 months back
     const timeMax = new Date(now.getTime() + 120 * 24 * 60 * 60 * 1000).toISOString(); // ~4 months ahead
-    let url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=100&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
-    if (query) url += `&q=${encodeURIComponent(query)}`;
+    const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
 
     const r = await fetch(url, { headers: authHeader });
     const d = await r.json();
@@ -40,7 +46,7 @@ Deno.serve(async (req) => {
         start: fmtTime(e.start),
         end: fmtTime(e.end),
         location: e.location || '',
-        description: (e.description || '').replace(/\s+/g, ' ').trim().slice(0, 1200),
+        description: (e.description || '').replace(/\s+/g, ' ').trim().slice(0, 1500),
         attendees: (e.attendees || []).filter((a) => !a.self).map((a) => a.email),
         url: e.htmlLink,
       }));

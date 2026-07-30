@@ -16,18 +16,6 @@ const TYPE_LABEL = {
   'application/vnd.google-apps.folder': 'Folder',
 };
 
-// Common words that carry no search signal — strip them so keyword matching is broader.
-const STOP = new Set([
-  'the','a','an','and','or','but','is','are','was','were','be','been','being','to','of','in','on','at','for','with','from','by','as','it','its','this','that','these','those','what','whats','who','whos','where','when','why','how','do','does','did','can','could','would','should','will','our','my','your','their','i','we','you','they','me','us','them','have','has','had','if','then','so','not','no','yes','about','into','over','under','up','down','out','which','there','here','just','any','all','some','more','most','such','than','too','very','can','tell','give','show','find','get','make','know'
-]);
-
-// Turn a natural-language question into search keywords for Drive's `contains` operator.
-function keywords(query) {
-  const words = query.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
-    .filter(w => w.length > 2 && !STOP.has(w));
-  return [...new Set(words)].slice(0, 6);
-}
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -48,18 +36,13 @@ Deno.serve(async (req) => {
       return Response.json({ connected: true, user: d.user?.displayName });
     }
 
-    const kw = keywords(query);
-    // Build a broad query: match any keyword in name OR full content. Falls back to
-    // the raw query if no keywords survived (keeps a single-term search working).
-    const terms = kw.length ? kw : [query.toLowerCase()];
-    const clauses = terms.flatMap(w => [`name contains '${w.replace(/'/g, "\\'")}'`, `fullText contains '${w.replace(/'/g, "\\'")}'`]);
-    const q = `(${clauses.join(' or ')}) and trashed = false`;
-    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,webViewLink,modifiedTime)&pageSize=20&orderBy=modifiedTime desc`;
+    // Read everything: list all non-trashed files, export text for the readable ones.
+    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent('trashed = false')}&fields=files(id,name,mimeType,webViewLink,modifiedTime)&pageSize=50&orderBy=modifiedTime desc`;
     const r = await fetch(url, { headers: authHeader });
     const d = await r.json();
     if (!r.ok) return Response.json({ error: d.error?.message || 'drive_error' }, { status: 400 });
 
-    const files = (d.files || []).filter(f => f.mimeType !== 'application/vnd.google-apps.folder');
+    const files = (d.files || []).filter((f) => f.mimeType !== 'application/vnd.google-apps.folder');
     const results = [];
     for (const f of files) {
       const item = {
@@ -74,7 +57,7 @@ Deno.serve(async (req) => {
           const er = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=${encodeURIComponent(exportMime)}`, { headers: authHeader });
           if (er.ok) {
             const text = await er.text();
-            item.snippet = text.replace(/\s+/g, ' ').trim().slice(0, 1500);
+            item.snippet = text.replace(/\s+/g, ' ').trim().slice(0, 3000);
           }
         } catch {}
       }

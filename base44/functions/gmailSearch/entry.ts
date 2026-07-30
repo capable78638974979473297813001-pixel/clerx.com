@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
       return Response.json({ connected: true, user: d.emailAddress });
     }
 
-    // Broader pull: more messages, then fetch the full body for each.
-    const listUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(query)}&maxResults=25`;
+    // Read everything: pull recent messages (no search filter), fetch full bodies.
+    const listUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=30`;
     const lr = await fetch(listUrl, { headers: authHeader });
     const ld = await lr.json();
     if (!lr.ok) return Response.json({ error: ld.error?.message || 'gmail_error' }, { status: 400 });
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
           subject: get('subject') || '(no subject)',
           from: get('from'),
           date: get('date'),
-          snippet: full.replace(/\s+/g, ' ').trim().slice(0, 2500),
+          snippet: full.replace(/\s+/g, ' ').trim().slice(0, 3000),
           url: `https://mail.google.com/mail/u/0/#inbox/${m.id}`,
         });
       } catch {}

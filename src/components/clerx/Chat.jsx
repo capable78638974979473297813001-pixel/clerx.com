@@ -273,7 +273,7 @@ Rules:
           const sres = await base44.functions.invoke('slackSearch', { query: content });
           const results = sres?.data?.results || [];
           if (results.length) {
-            slackBlock = '\n\nRelevant Slack messages found:\n' + results.slice(0, 30).map((m, i) =>
+            slackBlock = '\n\nSlack messages read:\n' + results.map((m, i) =>
               `${i + 1}. [${m.channelName || m.channel}] ${m.text}${m.permalink ? ' (' + m.permalink + ')' : ''}`
             ).join('\n');
           }
@@ -285,7 +285,7 @@ Rules:
           const nres = await base44.functions.invoke('notionSearch', { query: content });
           const results = nres?.data?.results || [];
           if (results.length) {
-            notionBlock = '\n\nRelevant Notion pages found:\n' + results.slice(0, 30).map((p, i) =>
+            notionBlock = '\n\nNotion pages read:\n' + results.map((p, i) =>
               `${i + 1}. ${p.title}${p.snippet ? ' — ' + p.snippet : ''}${p.url ? ' (' + p.url + ')' : ''}`
             ).join('\n');
           }
@@ -297,7 +297,7 @@ Rules:
           const dres = await base44.functions.invoke('driveSearch', { query: content });
           const results = dres?.data?.results || [];
           if (results.length) {
-            driveBlock = '\n\nRelevant Drive files found:\n' + results.slice(0, 20).map((f, i) =>
+            driveBlock = '\n\nDrive files read:\n' + results.map((f, i) =>
               `${i + 1}. [${f.type}] ${f.name}${f.snippet ? ' — ' + f.snippet : ''}${f.url ? ' (' + f.url + ')' : ''}`
             ).join('\n');
           }
@@ -309,7 +309,7 @@ Rules:
           const gres = await base44.functions.invoke('gmailSearch', { query: content });
           const results = gres?.data?.results || [];
           if (results.length) {
-            gmailBlock = '\n\nRelevant Gmail threads found:\n' + results.slice(0, 15).map((m, i) =>
+            gmailBlock = '\n\nGmail threads read:\n' + results.map((m, i) =>
               `${i + 1}. "${m.subject}"${m.from ? ' — ' + m.from : ''}${m.snippet ? ' — ' + m.snippet : ''}`
             ).join('\n');
           }
@@ -321,7 +321,7 @@ Rules:
           const cres = await base44.functions.invoke('calendarSearch', { query: content });
           const results = cres?.data?.results || [];
           if (results.length) {
-            calendarBlock = '\n\nRelevant Calendar events found:\n' + results.slice(0, 25).map((e, i) =>
+            calendarBlock = '\n\nCalendar events read:\n' + results.map((e, i) =>
               `${i + 1}. ${e.summary}${e.start ? ' — ' + e.start : ''}${e.location ? ' @ ' + e.location : ''}${e.description ? ' — ' + e.description : ''}${e.attendees?.length ? ' (' + e.attendees.join(', ') + ')' : ''}`
             ).join('\n');
           }
@@ -333,13 +333,13 @@ Rules:
         model: 'gemini_3_flash',
         prompt: `${preamble}
 
-Answer the latest question using ONLY the source data below. If it isn't in the source data, reply exactly: "I don't have that across your connected tools." Do not use any outside knowledge.
+Everything that could be read from ${employee.name}'s connected tools is pasted below — full Slack messages, Notion pages, Drive files, Gmail threads, and Calendar events, not filtered by the question. Your only job is to phrase an answer to the latest question using ONLY this data. If the answer isn't anywhere in this data, reply exactly: "I don't have that across your connected tools." Do not use any outside knowledge.
 
 Conversation so far:
 ${convo}
 
-Connected source data:
-${sources || '(no connected results for this question)'}
+Everything read from connected tools:
+${sources || '(nothing was readable from the connected tools)'}
 
 Clerx:`,
       });

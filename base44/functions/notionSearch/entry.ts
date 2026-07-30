@@ -32,11 +32,11 @@ Deno.serve(async (req) => {
       return Response.json({ connected: true, workspace: d.name, user: d.name });
     }
 
-    // Broad search across the whole accessible workspace. Notion's search is a POST.
+    // Read everything: empty query returns all accessible pages.
     const r = await fetch('https://api.notion.com/v1/search', {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, page_size: 50 }),
+      body: JSON.stringify({ page_size: 100 }),
     });
     const d = await r.json();
     if (!r.ok) return Response.json({ error: d.message || 'notion_error' }, { status: 400 });
@@ -46,13 +46,12 @@ Deno.serve(async (req) => {
       if (p.object !== 'page') continue;
       const title = p.properties?.title?.title?.[0]?.plain_text || p.title?.[0]?.plain_text || 'Untitled';
       const item = { id: p.id, title, url: p.url, ts: p.last_edited_time, snippet: '' };
-      // Fetch the page's block content so the AI reads the actual text, not just the title.
       try {
         const br = await fetch(`https://api.notion.com/v1/blocks/${p.id}/children?page_size=100`, { headers });
         if (br.ok) {
           const bd = await br.json();
-          const texts = (bd.results || []).map(blockText).filter((t) => t).slice(0, 25);
-          item.snippet = texts.join('  ').slice(0, 2500);
+          const texts = (bd.results || []).map(blockText).filter((t) => t);
+          item.snippet = texts.join('  ').slice(0, 3000);
         }
       } catch {}
       results.push(item);
