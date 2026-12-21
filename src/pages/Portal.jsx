@@ -2,16 +2,29 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { TOOLS } from '@/lib/tools';
 import Wordmark from '@/components/clerx/Wordmark';
 import Chat from '@/components/clerx/Chat';
 
-const TOOL_LABELS = { slack: 'Slack', notion: 'Notion', drive: 'Drive' };
+// Keep the unlocked keycard for the browser session so a refresh (or an
+// accidental tab close) doesn't force the employee to sign in again.
+const SESSION_KEY = 'clerx.keycard';
+
+function readSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    const emp = raw ? JSON.parse(raw) : null;
+    return emp?.code && emp?.name && emp.status === 'active' ? emp : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function Portal() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
-  const [status, setStatus] = useState('idle');
-  const [employee, setEmployee] = useState(null);
+  const [status, setStatus] = useState(() => (readSession() ? 'found' : 'idle'));
+  const [employee, setEmployee] = useState(() => readSession());
   const [error, setError] = useState('');
 
   const submit = async (e) => {
@@ -21,7 +34,8 @@ export default function Portal() {
     setError('');
     setEmployee(null);
     try {
-      const matches = await base44.entities.Employee.filter({ code: code.trim().toUpperCase() }, '-created_date', 5);
+      const normalized = code.trim().toUpperCase().replace(/\s+/g, '');
+      const matches = await base44.entities.Employee.filter({ code: normalized }, '-created_date', 5);
       const match = matches.find((m) => m.name.toLowerCase() === name.trim().toLowerCase());
       if (!match) {
         setStatus('error');
@@ -33,6 +47,7 @@ export default function Portal() {
         setError('This keycard has been revoked. Contact your admin.');
         return;
       }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(match));
       setEmployee(match);
       setStatus('found');
     } catch {
@@ -42,6 +57,7 @@ export default function Portal() {
   };
 
   const reset = () => {
+    sessionStorage.removeItem(SESSION_KEY);
     setStatus('idle');
     setEmployee(null);
     setName('');
@@ -75,20 +91,27 @@ export default function Portal() {
 
           <form onSubmit={submit} className="mt-10 space-y-5">
             <div>
-              <label className="mb-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-ink/45">Full name</label>
+              <label htmlFor="portal-name" className="mb-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-ink/45">Full name</label>
               <input
+                id="portal-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jane Doe"
+                autoComplete="name"
+                autoFocus
                 className="h-12 w-full rounded-xl border border-ink/10 bg-card px-4 text-sm text-ink placeholder:text-ink/30 focus:border-amber focus:outline-none focus:ring-2 focus:ring-amber/15"
               />
             </div>
             <div>
-              <label className="mb-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-ink/45">Access code</label>
+              <label htmlFor="portal-code" className="mb-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-ink/45">Access code</label>
               <input
+                id="portal-code"
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))}
                 placeholder="CLERX-XXXX"
+                autoComplete="one-time-code"
+                autoCapitalize="characters"
+                spellCheck={false}
                 className="h-12 w-full rounded-xl border border-ink/10 bg-card px-4 font-mono text-sm tracking-[0.15em] text-ink placeholder:text-ink/30 focus:border-amber focus:outline-none focus:ring-2 focus:ring-amber/15"
               />
             </div>
@@ -132,7 +155,7 @@ export default function Portal() {
                 <div className="border-t border-ink/10 px-6 py-5">
                   <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/40">Access</div>
                   <div className="space-y-2">
-                    {Object.entries(TOOL_LABELS).map(([id, label]) => {
+                    {TOOLS.map(({ id, name: label }) => {
                       const on = employee.tools?.includes(id);
                       return (
                         <div key={id} className="flex items-center justify-between">

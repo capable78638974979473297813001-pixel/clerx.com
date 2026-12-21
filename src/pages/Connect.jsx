@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { CONNECTORS } from '@/lib/tools';
 import { useToast } from '@/components/ui/use-toast';
 import Wordmark from '@/components/clerx/Wordmark';
 import ToolConnect from '@/components/clerx/onboarding/ToolConnect';
@@ -31,13 +32,6 @@ export default function Connect() {
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   const connectTool = async (id) => {
-    const CONNECTORS = {
-      notion:   { connectorId: '6a6361800a193f2bafe7733f', fn: 'notionSearch' },
-      slack:    { connectorId: '6a6250468e7028d4e3a881a1', fn: 'slackSearch' },
-      drive:    { connectorId: '6a66a352287c4a627760b32e', fn: 'driveSearch' },
-      gmail:    { connectorId: '6a66a4fce914088bfd095f27', fn: 'gmailSearch' },
-      calendar: { connectorId: '6a66a4f97fee2afa804aa16e', fn: 'calendarSearch' },
-    };
     const cfg = CONNECTORS[id];
     if (!cfg) {
       setConnectingTool(id);

@@ -26,7 +26,7 @@ export default function EmployeeRow({ employee, tools, onToggle, onRevoke, onDel
             </div>
           </div>
 
-          <button onClick={copyCode} className="group flex items-center gap-2 rounded-lg border border-ink/10 bg-paper px-3 py-2 transition-colors hover:border-amber">
+          <button onClick={copyCode} aria-label={`Copy access code for ${employee.name}`} className="group flex items-center gap-2 rounded-lg border border-ink/10 bg-paper px-3 py-2 transition-colors hover:border-amber">
             <span className="font-mono text-sm tracking-[0.12em] text-amber">{employee.code}</span>
             {copied ? <Check className="h-3.5 w-3.5 text-amber" /> : <Copy className="h-3.5 w-3.5 text-ink/40 group-hover:text-amber" />}
           </button>
@@ -40,6 +40,8 @@ export default function EmployeeRow({ employee, tools, onToggle, onRevoke, onDel
                 <button
                   key={t.id}
                   onClick={() => onToggle(employee, t.id)}
+                  title={on ? `Revoke ${t.name} access` : `Grant ${t.name} access`}
+                  aria-pressed={on}
                   className={`rounded-full border px-3 py-1 text-[11px] transition-colors ${
                     on ? 'border-amber/40 bg-amber/10 text-amber' : 'border-ink/10 text-ink/40 hover:border-ink/30'
                   }`}
@@ -63,6 +65,8 @@ export default function EmployeeRow({ employee, tools, onToggle, onRevoke, onDel
             </button>
             <button
               onClick={() => onDelete(employee)}
+              aria-label={`Delete ${employee.name}`}
+              title={`Delete ${employee.name}`}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-ink/10 text-ink/45 transition-colors hover:border-red-400 hover:text-red-600"
             >
               <Trash2 className="h-3.5 w-3.5" />

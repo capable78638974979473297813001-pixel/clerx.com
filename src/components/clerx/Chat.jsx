@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUp, CornerDownLeft } from 'lucide-react';
+import { ArrowUp, CornerDownLeft, Copy, Check, RotateCcw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { base44 } from '@/api/base44Client';
 import SlackBar from '@/components/clerx/SlackBar';
@@ -7,29 +7,11 @@ import NotionBar from '@/components/clerx/NotionBar';
 import DriveBar from '@/components/clerx/DriveBar';
 import GmailBar from '@/components/clerx/GmailBar';
 import CalendarBar from '@/components/clerx/CalendarBar';
+import { TOOL_LABELS, CONNECTORS, orderTools } from '@/lib/tools';
 
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
-
-// Human-friendly labels for each tool, shown in the UI.
-const TOOL_LABELS = {
-  slack: 'Slack',
-  notion: 'Notion',
-  drive: 'Google Drive',
-  gmail: 'Gmail',
-  calendar: 'Calendar',
-};
-
-// For each tool: the backend function to call and the workspace connector ID
-// used to start its OAuth connection.
-const CONNECTORS = {
-  slack:    { fn: 'slackSearch',    id: '6a6250468e7028d4e3a881a1' },
-  notion:   { fn: 'notionSearch',   id: '6a6361800a193f2bafe7733f' },
-  drive:    { fn: 'driveSearch',    id: '6a66a352287c4a627760b32e' },
-  gmail:    { fn: 'gmailSearch',    id: '6a66a4fce914088bfd095f27' },
-  calendar: { fn: 'calendarSearch', id: '6a66a4f97fee2afa804aa16e' },
-};
 
 // One result row → one line of text for the LLM. Each tool stores its results
 // a little differently, so each gets its own formatter.
@@ -107,7 +89,7 @@ function useToolConnections(toolIds) {
       base44.auth.redirectToLogin();
       return;
     }
-    const url = await base44.connectors.connectAppUser(CONNECTORS[tool].id);
+    const url = await base44.connectors.connectAppUser(CONNECTORS[tool].connectorId);
     const popup = window.open(url, '_blank');
     const timer = setInterval(() => {
       if (!popup || popup.closed) {
@@ -158,6 +140,7 @@ function Composer({ input, setInput, loading, onSend, taRef, autosize, placehold
           <button
             onClick={onSend}
             disabled={loading || !input.trim()}
+            aria-label="Send message"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper transition-all hover:bg-amber disabled:bg-ink/20"
           >
             <ArrowUp className="h-4 w-4" />
@@ -173,13 +156,14 @@ function Composer({ input, setInput, loading, onSend, taRef, autosize, placehold
 // ---------------------------------------------------------------------------
 
 export default function Chat({ employee }) {
-  const toolIds = employee.tools || [];
+  const toolIds = orderTools(employee.tools || []);
   const tools = toolIds.map((t) => TOOL_LABELS[t] || t).join(' · ') || 'no sources connected yet';
   const firstName = employee.name.split(' ')[0];
 
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState(null);
   const scrollRef = useRef(null);
   const taRef = useRef(null);
 
@@ -278,7 +262,7 @@ Clerx:`,
       const reply = typeof res === 'string' ? res : res?.response || JSON.stringify(res);
       setMessages([...history, { role: 'assistant', content: reply, time: stamp() }]);
     } catch {
-      setMessages([...history, { role: 'assistant', content: 'Sorry, I hit a snag pulling that up. Try asking again.', time: stamp() }]);
+      setMessages([...history, { role: 'assistant', content: 'Sorry, I hit a snag pulling that up.', time: stamp(), error: true }]);
     } finally {
       setLoading(false);
     }
@@ -385,6 +369,30 @@ Clerx:`,
                           </span>
                         ))}
                       </div>
+                    )}
+                    {m.error ? (
+                      <button
+                        onClick={() => {
+                          const prevUser = [...thread.slice(0, i)].reverse().find((x) => x.role === 'user');
+                          if (prevUser) send(prevUser.content);
+                        }}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1 text-[11px] text-ink/55 transition-colors hover:border-amber hover:text-amber"
+                      >
+                        <RotateCcw className="h-3 w-3" /> Try again
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          navigator.clipboard?.writeText(m.content);
+                          setCopiedIdx(i);
+                          setTimeout(() => setCopiedIdx((cur) => (cur === i ? null : cur)), 1400);
+                        }}
+                        aria-label="Copy answer"
+                        className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] text-ink/30 transition-colors hover:text-amber"
+                      >
+                        {copiedIdx === i ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {copiedIdx === i ? 'Copied' : 'Copy'}
+                      </button>
                     )}
                     {m.time && <div className="mt-2 font-mono text-[10px] text-ink/30">{m.time}</div>}
                   </div>

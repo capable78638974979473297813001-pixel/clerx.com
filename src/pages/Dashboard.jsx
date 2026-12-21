@@ -2,15 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { TOOLS } from '@/lib/tools';
 import Wordmark from '@/components/clerx/Wordmark';
 import EmployeeForm from '@/components/dashboard/EmployeeForm';
 import EmployeeRow from '@/components/dashboard/EmployeeRow';
-
-const TOOLS = [
-  { id: 'slack', name: 'Slack' },
-  { id: 'notion', name: 'Notion' },
-  { id: 'drive', name: 'Drive' },
-];
 
 export default function Dashboard() {
   const [employees, setEmployees] = React.useState(null);
