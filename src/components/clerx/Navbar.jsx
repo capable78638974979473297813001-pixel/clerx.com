@@ -23,6 +23,13 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <Link
+            to="/dashboard"
+            className="hidden text-sm text-ink/55 transition-colors hover:text-ink sm:inline"
+          >
+            Console
+          </Link>
+          <span className="hidden h-4 w-px bg-ink/10 sm:inline-block" />
+          <Link
             to="/portal"
             className="hidden text-sm text-ink/55 transition-colors hover:text-ink sm:inline"
           >

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, KeyRound, UserCog } from 'lucide-react';
 import Navbar from '@/components/clerx/Navbar';
 import Footer from '@/components/clerx/Footer';
+import OracleInterface from '@/components/clerx/OracleInterface';
+import IntegrationStack from '@/components/clerx/IntegrationStack';
 
 const STEPS = [
   { n: '01', title: 'Connect your stack', body: 'Link Slack, Notion, Drive and email once. Nothing migrates — Clerx reads where it lives.' },
@@ -118,6 +120,12 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* How it answers — live example walkthrough */}
+      <OracleInterface />
+
+      {/* Your stack, connected */}
+      <IntegrationStack />
 
       <Footer />
     </div>

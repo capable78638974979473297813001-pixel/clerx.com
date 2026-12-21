@@ -1,77 +1,97 @@
-# Base44 Project
+# Clerx
 
-Use this repository to run and edit the app locally, then publish changes back through Base44.
+**The search engine for your own company.** Clerx connects to the tools your team
+already uses — Slack, Notion, Google Drive, Gmail and Google Calendar — and answers
+your team's questions in plain language, drawing only on what those tools contain.
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+## How it works
 
-## Prerequisites
+- **Owners** connect their stack at `/connect`, then issue each team member a
+  single **keycard** (an access code like `CLERX-7K2M`) from the console at
+  `/dashboard`. Per tool, you decide what each keycard can reach.
+- **Employees** enter their name + keycard at `/portal` and chat with Clerx.
+  Answers come strictly from the connected sources — Clerx has no knowledge of
+  its own and will say so when it doesn't have an answer.
 
-1. Clone the repository using the project's Git URL.
-2. Navigate to the project directory.
-3. Install dependencies: `npm install`.
-4. Install the Base44 CLI: `npm install -g base44@latest`.
+## Tech
 
-See the [Base44 CLI docs](https://docs.base44.com/developers/references/cli/get-started/overview) if you want to run Base44 commands directly.
+This is a [Base44](https://base44.com) app: a Vite + React frontend on the
+Base44 backend. Any change pushed to the repo is reflected in the Base44 Builder.
 
-## Run Locally
+- **Stack:** React 18, Vite, Tailwind CSS, Radix UI, TanStack Query, react-router
+- **Backend:** Base44 entities (the `Employee` entity holds keycards: name, role,
+  code, allowed tools, status) and functions (`slackSearch`, `notionSearch`,
+  `driveSearch`, `gmailSearch`, `calendarSearch`) for per-tool reads
+- **Tool catalog:** everything about the supported tools lives in one file,
+  [`src/lib/tools.js`](src/lib/tools.js) — labels, connector IDs, backend
+  function names, canonical ordering. Add a tool there and every surface
+  (onboarding, console, portal, chat) picks it up.
 
-Run the full local development environment from the project root:
+## Project layout
+
+```
+src/
+  api/          Base44 SDK client
+  components/
+    clerx/      Product components (Chat, Navbar, Footer, onboarding, demo sections)
+    dashboard/  Keycard management (form + rows)
+    ui/         shadcn/ui primitives
+  lib/          Shared app logic — auth context, tools catalog, query client
+  pages/        Home, Connect (onboarding), Dashboard (console), Portal (chat), auth pages
+```
+
+## Run locally
+
+Full environment (local backend + frontend):
 
 ```bash
+npm install
+npm install -g base44@latest
 base44 dev
 ```
 
-`base44 dev` starts the local Base44 development backend and, when this app is configured for it, also starts the frontend dev server for you. Use the frontend URL printed by the command.
+Frontend-only against the hosted backend — create `.env.local`:
 
-For example, when the Base44 project config includes a `serveCommand`, `base44 dev` can launch the frontend too:
-
-```json5
-{
-  "site": {
-    "serveCommand": "npm run dev"
-  }
-}
+```
+VITE_BASE44_APP_ID=your_app_id
+VITE_BASE44_APP_BASE_URL=https://your-app.base44.app
 ```
 
-In a Base44 project this lives in `base44/config.jsonc`.
-
-## Run Only The Frontend
-
-If you only want to work on the frontend against the hosted Base44 backend, run:
+then:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+## Scripts
 
-## Use The Hosted Backend
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | ESLint (see `lint:fix` to autofix) |
+| `npm run typecheck` | Type-check via `jsconfig.json` |
 
-For frontend-only development, create or update `.env.local` in the project root:
+## Publish
 
-```bash
-VITE_BASE44_APP_ID=your_app_id
-VITE_BASE44_APP_BASE_URL=https://your-app.base44.app
-```
-
-`VITE_BASE44_APP_ID` identifies the Base44 app.
-
-`VITE_BASE44_APP_BASE_URL` tells the Base44 Vite plugin where to send local `/api` requests. Point it at your deployed Base44 app URL when you want the local frontend to use the hosted backend.
-
-When you use `base44 dev`, the command injects the local Base44 values for you, so `.env.local` is mainly needed for frontend-only workflows.
-
-## Publish Your Changes
-
-After pushing your changes to git, open the Base44 dashboard and publish the app:
+After pushing changes, open the Base44 dashboard and publish:
 
 ```bash
 base44 dashboard open
 ```
 
-## Docs & Support
+## Security notes
 
-Documentation: [https://docs.base44.com/Integrations/Using-GitHub](https://docs.base44.com/Integrations/Using-GitHub)
+- Keycard lookup matches **name + code**, and revoked keycards are rejected.
+  Codes are short by design (they're shared verbally), so treat the portal as
+  convenience-level access — don't connect sources you wouldn't be comfortable
+  with a determined party reaching.
+- No secrets belong in this repo; use `.env.local` (git-ignored) for local env
+  values.
 
-Base44 CLI command reference: [https://docs.base44.com/developers/references/cli/commands/introduction](https://docs.base44.com/developers/references/cli/commands/introduction)
+## Docs & support
 
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+- Base44 + GitHub: <https://docs.base44.com/Integrations/Using-GitHub>
+- Base44 CLI reference: <https://docs.base44.com/developers/references/cli/commands/introduction>
+- Support: <https://app.base44.com/support>
